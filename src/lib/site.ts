@@ -7,12 +7,15 @@
  *   /opensource/projects  -> https://opensource.anoneurx.com/projects
  *   /blackwall/features   -> https://blackwall.anoneurx.com/features
  *   /faculty              -> https://university.anoneurx.com/faculty
+ *   /docs/deployment      -> https://docs.anoneurx.com/deployment
+ *   /support              -> https://support.anoneurx.com/
+ *   /reportbug/blackwall  -> https://feedback.anoneurx.com/blackwall
  *   /privacy              -> https://anoneurx.com/en-us/privacy
  *
- * The same file is used in the website, anoneurx-opensource, anoneurx-university and
- * anoneurx-blackwall repos. Only CURRENT_SITE differs.
+ * The same file is used in the website and in the anoneurx-opensource, -university, -blackwall,
+ * -docs, -support and -feedback repos. Only CURRENT_SITE differs.
  */
-export type SiteId = "main" | "opensource" | "university" | "blackwall";
+export type SiteId = "main" | "opensource" | "university" | "blackwall" | "docs" | "support" | "feedback";
 
 export const CURRENT_SITE = "university" as SiteId;
 
@@ -21,6 +24,19 @@ export const ORIGINS: Record<SiteId, string> = {
   opensource: "https://opensource.anoneurx.com",
   university: "https://university.anoneurx.com",
   blackwall: "https://blackwall.anoneurx.com",
+  docs: "https://docs.anoneurx.com",
+  support: "https://support.anoneurx.com",
+  feedback: "https://feedback.anoneurx.com",
+};
+
+/** App path of each site's front page. */
+const BASE: Record<Exclude<SiteId, "main">, string> = {
+  opensource: "/opensource",
+  university: "/university",
+  blackwall: "/blackwall",
+  docs: "/docs",
+  support: "/support",
+  feedback: "/reportbug",
 };
 
 /** This site's own address, used for its images and canonical URLs. */
@@ -48,10 +64,9 @@ export const siteOf = (appPath: string): SiteId => {
   const path = trim(appPath);
   if (SHARED.includes(path)) return CURRENT_SITE;
   if (MAIN_ONLY.includes(path)) return "main";
-  if (under(path, "/opensource")) return "opensource";
-  if (under(path, "/blackwall") || path === "/docs/blackwall") return "blackwall";
-  if (under(path, "/university") || UNIVERSITY_SECTIONS.some((s) => under(path, s))) return "university";
-  return "main";
+  if (path === "/docs/blackwall") return "blackwall";
+  if (UNIVERSITY_SECTIONS.some((s) => under(path, s))) return "university";
+  return (Object.keys(BASE) as (keyof typeof BASE)[]).find((site) => under(path, BASE[site])) ?? "main";
 };
 
 /** App path -> path in the address bar of the site it belongs to. */
@@ -61,7 +76,7 @@ export const toUrlPath = (appPath: string): string => {
   if (site === "main") return path === "/" ? `${LOCALE_PREFIX}/` : `${LOCALE_PREFIX}${path}`;
   if (SHARED.includes(path)) return path;
   if (path === "/docs/blackwall") return "/docs";
-  return path.startsWith(`/${site}`) ? path.slice(site.length + 1) || "/" : path;
+  return under(path, BASE[site]) ? path.slice(BASE[site].length) || "/" : path;
 };
 
 /** Path in this site's address bar -> app path. */
@@ -72,7 +87,7 @@ export const toAppPath = (urlPath: string): string => {
   if (SHARED.includes(path)) return path;
   if (site === "blackwall" && path === "/docs") return "/docs/blackwall";
   if (site === "university" && UNIVERSITY_SECTIONS.some((s) => under(path, s))) return path;
-  return path === "/" ? `/${site}` : `/${site}${path}`;
+  return path === "/" ? BASE[site] : `${BASE[site]}${path}`;
 };
 
 /** Full public address of an app path, e.g. for canonical URLs. */
