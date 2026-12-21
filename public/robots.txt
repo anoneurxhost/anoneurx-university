@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /courses/*/enroll
+Disallow: /auth
+Disallow: /login
+Disallow: /signup
+
+Sitemap: https://university.anoneurx.com/sitemap.xml
