@@ -36,7 +36,7 @@ const Footer = () => {
       title: "Company",
       links: [
         // { name: "About Us", path: "/about" },
-        { name: "People", path: "/people" },
+        { name: "Team", path: "/people" },
         { name: "Our Blogs", path: "/blogs" },
         { name: "Open Source", path: "/opensource" },
       ]
