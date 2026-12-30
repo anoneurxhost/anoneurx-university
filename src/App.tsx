@@ -17,6 +17,7 @@ const FacultyProfile = React.lazy(() => import('./pages/faculty/FacultyProfile')
 const InternList = React.lazy(() => import('./pages/intern/InternList'));
 const InternProfile = React.lazy(() => import('./pages/intern/InternProfile'));
 const ModuleSupportPage = React.lazy(() => import('./pages/common/ModuleSupportPage'));
+const Contact = React.lazy(() => import('./pages/common/Contact'));
 const CourseDetail = React.lazy(() => import('./pages/courses/CourseDetail'));
 const BloodCourse = React.lazy(() => import('./pages/courses/BloodCourse'));
 const Applications = React.lazy(() => import('./pages/courses/Applications'));
@@ -54,7 +55,7 @@ function App() {
                     <Route path="courses/:courseId" element={<CourseDetail />} />
                     <Route path="courses/:courseId/enroll" element={<Applications />} />
                     <Route path="faculty" element={<Professors />} />
-                    <Route path="university/contact" element={<ModuleSupportPage configKey="university-contact" />} />
+                    <Route path="university/contact" element={<Contact />} />
                     <Route path="university/support" element={<ModuleSupportPage configKey="university-support" />} />
                     <Route path="professors" element={<Navigate to="/faculty" replace />} />
                     <Route path="auth" element={<ToAuth />} />

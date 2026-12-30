@@ -1,7 +1,7 @@
 import { useId } from "react";
 
 /** Makes clean lines look drawn with chalk. */
-const Chalk = ({ id }: { id: string }) => (
+export const Chalk = ({ id }: { id: string }) => (
   <filter id={id} x="-5%" y="-5%" width="110%" height="110%">
     <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="wobble" />
     <feDisplacementMap in="SourceGraphic" in2="wobble" scale="4" result="line" />
