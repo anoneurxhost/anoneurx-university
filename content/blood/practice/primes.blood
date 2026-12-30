@@ -1,0 +1,29 @@
+namespace course.practice.primes
+
+//#solution
+pub fn is_prime(n: u64) -> bool {
+    if n < 2 { return false }
+    let d: u64 = 2
+    while d * d <= n {
+        if n % d == 0 { return false }
+        d += 1
+    }
+    true
+}
+
+pub fn primes(limit: u64) -> Vec<u64> {
+    let found: Vec<u64> = []
+    for n in 2..=limit {
+        if is_prime(n) { found.push(n) }
+    }
+    found
+}
+//#end
+
+//#tests
+test "prime cases" {
+    let want: Vec<u64> = [2, 3, 5, 7, 11]
+    assert primes(12) == want
+    assert !is_prime(1) && !is_prime(49) && is_prime(97)
+}
+//#end

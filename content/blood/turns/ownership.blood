@@ -1,0 +1,31 @@
+namespace course.turns.ownership
+
+//#solution
+pub fn biggest(xs: Vec<u64>) -> u64 {
+    let best: u64 = 0
+    for x in xs {
+        if x > best { best = x }
+    }
+    best
+}
+
+pub fn double_all(mut xs: Vec<u64>) {
+    for x in mut xs { x *= 2 }
+}
+
+pub fn sorted(move xs: Vec<u64>) -> Vec<u64> {
+    xs.sort()
+    xs
+}
+//#end
+
+//#tests
+test "read, change and take a list" {
+    let xs: Vec<u64> = [5, 9, 1]
+    assert biggest(xs) == 9
+    double_all(mut xs)
+    assert biggest(xs) == 18
+    let result = sorted(move xs)
+    assert result[0] == 2 && result[2] == 18
+}
+//#end

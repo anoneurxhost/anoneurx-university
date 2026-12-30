@@ -1,0 +1,27 @@
+namespace course.testing
+
+//#property
+pub fn page_count(rows: u64, size: u64) -> u64 { (rows + size - 1) / size }
+
+test "a normal test" {
+    assert page_count(51, 25) == 3
+}
+
+test "all rows fit on the pages" (seed: u64, mut random: std.Tape) {
+    let rows = random.pick(1000)
+    assert page_count(rows, 25) * 25 >= rows
+}
+//#end
+
+//#capture
+fn hello() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("hello\n")?
+}
+
+test "check what a function prints" {
+    provide { std.sys.Stdio.Capture } {
+        hello()?
+        assert std.sys.Stdio.Capture.stdout_text()? == "hello\n"
+    }
+}
+//#end

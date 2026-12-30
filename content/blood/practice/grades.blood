@@ -1,0 +1,33 @@
+namespace course.practice.grades
+
+//#solution
+pub struct Entry { name: str, score: u64 }
+
+/// The names of the best `n` students, best first. Ties go in name order.
+pub fn top(move entries: Vec<Entry>, n: u64) -> Vec<str> {
+    entries.sort_by { a, b =>
+        match b.score.cmp(a.score) {
+            .Equal => a.name.cmp(b.name)
+            other => other
+        }
+    }
+    let names: Vec<str> = []
+    for i in 0..std.num.min(n, entries.len()) {
+        names.push(entries[i].name.clone())
+    }
+    names
+}
+//#end
+
+//#tests
+test "top cases" {
+    let entries: Vec<Entry> = [
+        Entry { name: "bob", score: 70 },
+        Entry { name: "cy", score: 90 },
+        Entry { name: "ann", score: 70 },
+    ]
+    let best = top(move entries, 2)
+    assert std.text.join(best, ",") == "cy,ann"
+    assert top([], 3).is_empty()
+}
+//#end

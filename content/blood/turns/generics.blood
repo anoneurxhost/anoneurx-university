@@ -1,0 +1,30 @@
+namespace course.turns.generics
+
+//#solution
+pub trait Area {
+    fn area(x: Self) -> u64;
+}
+
+pub struct Square { side: u64 }
+pub struct Rect { width: u64, height: u64 }
+
+impl Area for Square {
+    fn area(x: Square) -> u64 { x.side * x.side }
+}
+
+impl Area for Rect {
+    fn area(x: Rect) -> u64 { x.width * x.height }
+}
+
+pub fn fits<A: Area, B: Area>(small: A, large: B) -> bool {
+    small.area() <= large.area()
+}
+//#end
+
+//#tests
+test "compare areas" {
+    assert Square { side: 3 }.area() == 9
+    assert fits(Square { side: 3 }, Rect { width: 2, height: 5 })
+    assert !fits(Rect { width: 4, height: 4 }, Square { side: 3 })
+}
+//#end

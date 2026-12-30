@@ -1,0 +1,17 @@
+namespace course.practice.fizzbuzz
+
+//#solution
+pub fn fizzbuzz(n: u64) -> str {
+    if n % 15 == 0 { "FizzBuzz" }
+    else if n % 3 == 0 { "Fizz" }
+    else if n % 5 == 0 { "Buzz" }
+    else { "$n" }
+}
+//#end
+
+//#tests
+test "fizzbuzz cases" {
+    assert fizzbuzz(3) == "Fizz" && fizzbuzz(10) == "Buzz"
+    assert fizzbuzz(30) == "FizzBuzz" && fizzbuzz(7) == "7"
+}
+//#end

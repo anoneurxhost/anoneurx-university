@@ -1,5 +1,6 @@
 import { useLocation, matchPath } from "react-router-dom";
 import SEO from "./SEO";
+import { courses, shareImage } from "@/data/courses";
 import { canonicalUrl } from "@/lib/site";
 
 /**
@@ -25,29 +26,14 @@ type Entry = {
 
 const SITE = "https://anoneurx.com";
 
-/** Course titles/descriptions mirror the program cards on /university. */
-const UNIVERSITY_PROGRAMS = [
-  {
-    title: "Artificial Intelligence",
-    description:
-      "Deep learning, natural language processing, computer vision and intelligent systems. Course material covers model training and evaluation.",
-  },
-  {
-    title: "Robotics & Automation",
-    description:
-      "Kinematics, control and autonomous systems. Course material covers simulation and hardware integration.",
-  },
-  {
-    title: "Space Technology",
-    description:
-      "Satellite systems, orbital mechanics and aerospace engineering. Course material covers ground segment design.",
-  },
-  {
-    title: "Distributed Systems",
-    description:
-      "Consensus, smart contracts and peer-to-peer architectures. Course material covers protocol design and analysis.",
-  },
-];
+/** Describes the university itself to search engines. */
+const UNIVERSITY = {
+  "@type": "EducationalOrganization",
+  name: "Anoneurx University",
+  url: canonicalUrl("/university"),
+  logo: `${canonicalUrl("/university")}logo.jpeg`,
+  parentOrganization: { "@type": "Organization", name: "Anoneurx", url: SITE },
+};
 
 const BREADCRUMB = (items: { name: string; item: string }[]) => ({
   "@context": "https://schema.org",
@@ -71,34 +57,26 @@ const humanize = (s?: string) =>
 const map: Record<string, Entry> = {
   "/university": {
     title: "Anoneurx University | Courses, Faculty & Programs",
-    description: "Anoneurx University — degree programmes, certificates and short courses for the next generation of engineers.",
+    description: "Courses in artificial intelligence, robotics, space technology and distributed systems.",
     jsonLd: [
-      ...UNIVERSITY_PROGRAMS.map((program) => ({
-        "@context": "https://schema.org",
-        "@type": "Course",
-        name: program.title,
-        description: program.description,
-        url: canonicalUrl("/university"),
-        inLanguage: "en",
-        provider: {
-          "@type": "EducationalOrganization",
-          name: "Anoneurx University",
-          url: canonicalUrl("/university"),
-        },
-        isAccessibleForFree: true,
-        offers: {
-          "@type": "Offer",
-          category: "Free",
-          price: "0",
-          priceCurrency: "USD",
-          availability: "https://schema.org/InStock",
-          url: canonicalUrl("/university"),
-        },
-      })),
-      BREADCRUMB([{ name: "University", item: "/university" }]),
+      { "@context": "https://schema.org", ...UNIVERSITY, description: "Courses in artificial intelligence, robotics, space technology and distributed systems." },
+      { "@context": "https://schema.org", "@type": "WebSite", name: "Anoneurx University", url: canonicalUrl("/university"), inLanguage: "en" },
     ],
   },
-  "/courses": { title: "Courses — Anoneurx University", description: "Every course from Anoneurx University — engineering, AI, systems, design and more." },
+  "/courses": {
+    title: "Courses — Anoneurx University",
+    description: "Courses in AI, robotics, space technology, blockchain, cybersecurity, data science, cloud, operating systems, quantum computing and programming.",
+    image: shareImage("all"),
+    jsonLd: [
+      {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name: "Courses at Anoneurx University",
+        itemListElement: courses.filter(({ summary }) => summary).map(({ id, title }, i) => ({ "@type": "ListItem", position: i + 1, name: title, url: canonicalUrl(`/courses/${id}`) })),
+      },
+      BREADCRUMB([{ name: "Home", item: "/university" }, { name: "Courses", item: "/courses" }]),
+    ],
+  },
   "/faculty": { title: "Anoneurx University Faculty — Professors & Researchers", description: "Meet the faculty behind Anoneurx University — professors, researchers and educators across every department." },
   "/auth": { title: "Sign in — Anoneurx", description: "Sign in to Anoneurx." },
   "/login": { title: "Log in — Anoneurx", description: "Log in to Anoneurx." },
@@ -106,6 +84,40 @@ const map: Record<string, Entry> = {
   "/university/contact": { title: "Contact Anoneurx University", description: "Reach Anoneurx University — admissions, faculty, registrar and student services at university@anoneurx.com." },
   "/university/support": { title: "Anoneurx University Support", description: "Help with enrolment, courses, certificates, billing and student accounts at Anoneurx University." },
   "/intern": { title: "Anoneurx Interns — Engineering, Research & Design", description: "Every Anoneurx intern across AI, Robotics, Cyber Security, Data Science and more." },
+};
+
+/** A course without a summary has no page yet: no share image, and search engines should skip it. */
+const courseEntry = (id?: string): Entry => {
+  const course = courses.find((item) => item.id === id);
+  if (!course?.summary) return { title: course?.title ?? humanize(id), description: "A course at Anoneurx University.", noindex: true };
+
+  const { title, summary, category, level, duration } = course;
+  const free = id === "blood-language";
+  const description = free
+    ? "Learn the Blood programming language: syntax, tested code examples, an exercise in every chapter, a full project and practice problems with solutions."
+    : `${summary} ${level} course, ${duration.toLowerCase()}, at Anoneurx University.`;
+  return {
+    title,
+    description,
+    image: shareImage(course.id),
+    jsonLd: [
+      {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        name: title,
+        description,
+        url: canonicalUrl(`/courses/${id}`),
+        image: canonicalUrl("/university") + shareImage(course.id).slice(1),
+        inLanguage: "en",
+        educationalLevel: level,
+        about: category,
+        provider: UNIVERSITY,
+        // Only this course is open now, so only this one is offered.
+        ...(free && { isAccessibleForFree: true, offers: { "@type": "Offer", category: "Free", price: "0", priceCurrency: "USD" } }),
+      },
+      BREADCRUMB([{ name: "Home", item: "/university" }, { name: "Courses", item: "/courses" }, { name: title, item: `/courses/${id}` }]),
+    ],
+  };
 };
 
 // Pattern-based fallbacks for dynamic routes
@@ -158,8 +170,15 @@ const patterns: { pattern: string; build: (params: Record<string, string | undef
       ],
     }),
   },
-  { pattern: "/courses/:courseId", build: (p) => ({ title: `Course — ${humanize(p.courseId)}`, description: `Details, syllabus and enrolment for the ${p.courseId} course at Anoneurx University.` }) },
-  { pattern: "/courses/:courseId/enroll", build: (p) => ({ title: `Enroll — ${humanize(p.courseId)}`, description: `Enroll in the ${p.courseId} course at Anoneurx University.` }) },
+  { pattern: "/courses/blood-language/:chapter", build: (p) => ({ title: `Blood: ${humanize(p.chapter)}`, description: "A chapter of the Blood programming language course at Anoneurx University.", image: shareImage("blood-language") }) },
+  { pattern: "/courses/:courseId", build: (p) => courseEntry(p.courseId) },
+  {
+    pattern: "/courses/:courseId/enroll",
+    build: (p) => {
+      const { title, image } = courseEntry(p.courseId);
+      return { title: `Applications — ${title}`, description: `When applications for the ${title} course at Anoneurx University open.`, image };
+    },
+  },
 ];
 
 const NOINDEX_PREFIXES = ["/auth", "/login", "/signup", "/dashboard", "/blacklink/auth", "/blacklink/dashboard", "/share/"];

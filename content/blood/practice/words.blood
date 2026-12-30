@@ -1,0 +1,22 @@
+namespace course.practice.words
+
+//#solution
+pub fn count_words(text: str) -> Map<str, u64> {
+    let counts: Map<str, u64> = Map.new()
+    for word in text.split(" ") {
+        if word.is_empty() { continue }
+        let old = counts.lookup(word) ?? 0
+        counts.insert(word.clone(), old + 1)
+    }
+    counts
+}
+//#end
+
+//#tests
+test "word cases" {
+    let counts = count_words("to be or  not to be")
+    assert counts.lookup("to") == .Some(2)
+    assert counts.lookup("or") == .Some(1)
+    assert counts.len() == 4
+}
+//#end

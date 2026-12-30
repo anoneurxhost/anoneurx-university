@@ -1,0 +1,24 @@
+namespace course.practice.stack
+
+//#solution
+pub struct Stack<T> { items: Vec<T> }
+
+pub fn Stack.new<T>() -> Stack<T> { Stack { items: [] } }
+
+pub fn Stack.push<T>(mut s: Stack<T>, move item: T) { s.items.push(move item) }
+
+pub fn Stack.pop<T>(mut s: Stack<T>) -> Option<T> { (try s.items.pop()).ok() }
+
+pub fn Stack.len<T>(s: Stack<T>) -> u64 { s.items.len() }
+//#end
+
+//#tests
+test "stack cases" {
+    let s: Stack<u64> = Stack.new()
+    s.push(1)
+    s.push(2)
+    assert s.len() == 2
+    assert s.pop() == .Some(2) && s.pop() == .Some(1)
+    assert s.pop() == .None
+}
+//#end

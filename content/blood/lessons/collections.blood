@@ -1,0 +1,40 @@
+namespace course.collections
+
+//#vec
+test "Vec: a growable list" {
+    let xs: Vec<i64> = [3, 1, 2]
+    xs.push(5)
+    xs.sort()
+    assert xs.len() == 4 && xs[0] == 1
+
+    assert xs.get_cloned(99) == .None    // xs[99] would stop the program
+    let last = xs.pop()?
+    assert last == 5
+
+    for x in mut xs { x *= 10 }          // change each item in place
+    assert xs[2] == 30
+}
+//#end
+
+//#map
+test "Map: values by key" {
+    let ages: Map<str, u64> = Map.new()
+    ages.insert("ada", 36)
+    ages.insert("alan", 41)
+    assert ages.len() == 2 && ages.contains("ada")
+    assert (ages.lookup("grace") ?? 0) == 0
+
+    let total: u64 = 0
+    ages.for_each { _, age => total += age }
+    assert total == 77
+}
+//#end
+
+//#set
+test "Set: unique values" {
+    let seen: Set<u64> = Set.new()
+    assert seen.insert(7)        // true: it is new
+    assert !seen.insert(7)       // false: already there
+    assert seen.len() == 1
+}
+//#end

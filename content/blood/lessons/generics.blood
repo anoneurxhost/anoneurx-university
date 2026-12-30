@@ -1,0 +1,45 @@
+namespace course.generics
+
+//#generics
+@derive(Eq, Show)
+pub struct Pair<T> { a: T, b: T }
+
+pub fn largest<T: Ord + Copy>(xs: Vec<T>, start: T) -> T {
+    let best = start
+    for x in xs {
+        if x > best { best = x }
+    }
+    best
+}
+
+test "generics" {
+    let p: Pair<u64> = Pair { a: 1, b: 2 }
+    assert p == p.clone()
+    let xs: Vec<i64> = [4, 9, 2]
+    assert largest(xs, 0) == 9
+}
+//#end
+
+//#traits
+pub trait Describe {
+    fn describe(x: Self) -> str;
+}
+
+pub struct Book { title: str }
+pub struct Lab { room: u64 }
+
+impl Describe for Book {
+    fn describe(x: Book) -> str { "book: ${x.title}" }
+}
+
+impl Describe for Lab {
+    fn describe(x: Lab) -> str { "lab in room ${x.room}" }
+}
+
+pub fn label<T: Describe>(item: T) -> str { "[${item.describe()}]" }
+
+test "traits" {
+    assert label(Book { title: "SICP" }) == "[book: SICP]"
+    assert label(Lab { room: 4 }) == "[lab in room 4]"
+}
+//#end

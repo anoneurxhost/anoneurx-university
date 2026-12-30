@@ -1,20 +1,10 @@
+import { ChalkDrawing } from "@/components/ChalkDrawing";
 import React from 'react';
-import { X, Clock, Star, Users, GraduationCap, CheckCircle2 } from 'lucide-react';
+import { X, Clock, Star, GraduationCap, CheckCircle2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
-
-interface Course {
-  id: string;
-  title: string;
-  category: string;
-  duration: string;
-  rating: number;
-  students: string;
-  instructor: string;
-  level: string;
-  image: string;
-}
+import type { Course } from '@/data/courses';
 
 interface CourseComparisonProps {
   courses: Course[];
@@ -24,6 +14,11 @@ interface CourseComparisonProps {
 }
 
 const curriculumData: Record<string, { modules: string[]; prerequisites: string[]; outcomes: string[] }> = {
+  'blood-language': {
+    modules: ['Syntax & Types', 'Errors & Ownership', 'Services & Testing', 'Project & Practice'],
+    prerequisites: ['Linux or macOS Command Line'],
+    outcomes: ['Read and write Blood programs', 'Handle errors and ownership', 'Test code with replaceable services'],
+  },
   'neural-networks': {
     modules: ['Deep Learning Foundations', 'CNNs & RNNs', 'GANs & Autoencoders', 'Model Optimization'],
     prerequisites: ['Linear Algebra', 'Python', 'Probability & Statistics'],
@@ -101,7 +96,7 @@ const CourseComparison: React.FC<CourseComparisonProps> = ({ courses, selected, 
       >
         {/* Collapsed bar when 1 selected */}
         {selected.length < 2 && (
-          <div className="bg-black/80 backdrop-blur-xl border-t border-white/10 p-4">
+          <div className="bg-[#0e0c20] border-t border-white/10 p-4">
             <div className="container mx-auto flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <Badge className="bg-primary/20 text-primary border-primary/30">
@@ -120,7 +115,7 @@ const CourseComparison: React.FC<CourseComparisonProps> = ({ courses, selected, 
 
         {/* Expanded comparison when 2-3 selected */}
         {selected.length >= 2 && (
-          <div className="bg-black/90 backdrop-blur-xl border-t border-white/10 max-h-[80vh] overflow-y-auto">
+          <div className="bg-[#0e0c20] border-t border-white/10 max-h-[80vh] overflow-y-auto">
             <div className="container mx-auto p-6">
               <div className="flex items-center justify-between mb-6">
                 <h3 className="text-xl font-semibold text-white">Course Comparison</h3>
@@ -137,7 +132,7 @@ const CourseComparison: React.FC<CourseComparisonProps> = ({ courses, selected, 
                       {selectedCourses.map(c => (
                         <th key={c.id} className="text-left pb-4 px-4">
                           <div className="flex items-center gap-3">
-                            <img src={c.image} alt={c.title} className="w-12 h-12 rounded-lg object-cover" />
+                            <ChalkDrawing name={c.drawing} className="w-20 shrink-0" />
                             <div>
                               <p className="text-sm font-semibold text-white">{c.title}</p>
                               <button onClick={() => onToggle(c.id)} className="text-xs text-red-400 hover:text-red-300 mt-0.5">Remove</button>
@@ -153,15 +148,13 @@ const CourseComparison: React.FC<CourseComparisonProps> = ({ courses, selected, 
                       { label: 'Category', icon: <GraduationCap className="w-4 h-4" />, key: 'category' },
                       { label: 'Duration', icon: <Clock className="w-4 h-4" />, key: 'duration' },
                       { label: 'Level', icon: <Star className="w-4 h-4" />, key: 'level' },
-                      { label: 'Rating', icon: <Star className="w-4 h-4" />, key: 'rating' },
-                      { label: 'Students', icon: <Users className="w-4 h-4" />, key: 'students' },
                       { label: 'Instructor', icon: <GraduationCap className="w-4 h-4" />, key: 'instructor' },
                     ] as const).map(row => (
                       <tr key={row.label} className="border-t border-white/5">
                         <td className="py-3 pr-4 text-gray-400 flex items-center gap-2">{row.icon}{row.label}</td>
                         {selectedCourses.map(c => (
                           <td key={c.id} className="py-3 px-4 text-white">
-                            {String(c[row.key as keyof Course])}
+                            {String(c[row.key as keyof Course] ?? '–')}
                           </td>
                         ))}
                       </tr>
@@ -180,7 +173,7 @@ const CourseComparison: React.FC<CourseComparisonProps> = ({ courses, selected, 
                           <ul className="space-y-1">
                             {(curriculumData[c.id]?.modules || []).map((m, i) => (
                               <li key={i} className="text-gray-300 flex items-start gap-1.5">
-                                <CheckCircle2 className="w-3.5 h-3.5 text-green-400 mt-0.5 shrink-0" />
+                                <CheckCircle2 className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" />
                                 {m}
                               </li>
                             ))}

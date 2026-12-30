@@ -1,0 +1,23 @@
+namespace course.turns.errors
+
+//#solution
+@derive(Eq, Show)
+pub enum AgeError {
+    NotANumber
+    TooHigh { max: u64 }
+}
+
+pub fn parse_age(text: str) -> u64 fails { AgeError } {
+    let age = std.num.parse_u64(text) catch { _ => fail AgeError.NotANumber }
+    if age > 130 { fail .TooHigh { max: 130 } }
+    age
+}
+//#end
+
+//#tests
+test "ages" {
+    assert parse_age("36")? == 36
+    assert (try parse_age("old")) == .Err(.NotANumber)
+    assert (try parse_age("200")) == .Err(.TooHigh { max: 130 })
+}
+//#end

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="512" viewBox="0 0 800 512" role="img" aria-label="Blood code">
+  <rect width="800" height="512" fill="#1a0b10"/>
+  <path d="M640 70c62 92 100 150 100 204a100 100 0 0 1-200 0c0-54 38-112 100-204z" fill="#b3202f"/>
+  <path d="M590 276a50 50 0 0 0 50 50" fill="none" stroke="#f0a3a9" stroke-width="12" stroke-linecap="round"/>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="30" fill="#f3e9ea">
+    <text x="60" y="150"><tspan fill="#fda4af">pub fn</tspan> greet() -&gt; <tspan fill="#d8aef0">str</tspan> {</text>
+    <text x="98" y="200" fill="#f0c987">"hello, blood"</text>
+    <text x="60" y="250">}</text>
+    <text x="60" y="330"><tspan fill="#fda4af">test</tspan> <tspan fill="#f0c987">"greets"</tspan> { ... }</text>
+  </g>
+</svg>

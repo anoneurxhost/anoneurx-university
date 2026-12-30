@@ -1,0 +1,17 @@
+namespace course.turns.functions
+
+//#solution
+pub fn count_passed(scores: Vec<u64>, mark: u64) -> u64
+    requires mark <= 100
+{
+    scores.filter({ s => s >= mark }).len()
+}
+//#end
+
+//#tests
+test "count who passed" {
+    let scores: Vec<u64> = [40, 75, 90]
+    assert count_passed(scores, 50) == 2
+    assert count_passed(scores, 100) == 0
+}
+//#end

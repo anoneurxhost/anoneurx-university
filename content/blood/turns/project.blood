@@ -1,0 +1,17 @@
+namespace course.turns.project
+
+//#solution
+pub fn percent(part: u64, total: u64) -> u64
+    requires total > 0
+{
+    part * 100 / total
+}
+//#end
+
+//#tests
+test "percent of the total" {
+    assert percent(300, 600) == 50
+    assert percent(90, 590) == 15
+    assert percent(0, 10) == 0
+}
+//#end

@@ -1,33 +1,20 @@
 import { Link } from "react-router-dom";
-import { ChevronRight, Home } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 export interface Crumb {
   name: string;
   to?: string;
 }
 
-/** Small, theme-agnostic breadcrumb trail used on section and profile pages. */
-const BreadcrumbTrail = ({ items, className = "" }: { items: Crumb[]; className?: string }) => (
-  <nav aria-label="Breadcrumb" className={`mb-6 ${className}`}>
-    <ol className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-      <li className="flex items-center gap-1.5">
-        <Link to="/" className="inline-flex items-center gap-1 hover:text-primary transition-colors">
-          <Home className="h-3.5 w-3.5" aria-hidden />
-          <span className="sr-only sm:not-sr-only">Home</span>
-        </Link>
-      </li>
-      {items.map((c, i) => (
-        <li key={`${c.name}-${i}`} className="flex items-center gap-1.5">
-          <ChevronRight className="h-3.5 w-3.5 opacity-50" aria-hidden />
-          {c.to && i < items.length - 1 ? (
-            <Link to={c.to} className="hover:text-primary transition-colors">
-              {c.name}
-            </Link>
-          ) : (
-            <span aria-current="page" className="text-foreground/80 font-medium">
-              {c.name}
-            </span>
-          )}
+/** Shows where a page is on this site, starting at the university's front page. */
+const BreadcrumbTrail = ({ items }: { items: Crumb[] }) => (
+  <nav aria-label="Breadcrumb">
+    <ol className="flex flex-wrap items-center gap-x-2 text-[15px] text-[#bcb9cb]">
+      <li><Link to="/university" className="inline-block py-1 hover:text-white">Home</Link></li>
+      {items.map(({ name, to }) => (
+        <li key={name} className="flex items-center gap-2">
+          <ChevronRight className="h-4 w-4" aria-hidden />
+          {to ? <Link to={to} className="inline-block py-1 hover:text-white">{name}</Link> : <span aria-current="page" className="text-white">{name}</span>}
         </li>
       ))}
     </ol>

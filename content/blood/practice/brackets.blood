@@ -1,0 +1,29 @@
+namespace course.practice.brackets
+
+//#solution
+pub fn balanced(text: str) -> bool {
+    let open: Vec<u8> = []
+    for i in 0..text.len() {
+        let c = text.byte(i)
+        if c == '(' || c == '[' || c == '{' {
+            open.push(c)
+            continue
+        }
+        let want: u8 = match c {
+            ')' => '('
+            ']' => '['
+            '}' => '{'
+            _ => continue
+        }
+        if (open.pop() ?? 0) != want { return false }
+    }
+    open.is_empty()
+}
+//#end
+
+//#tests
+test "bracket cases" {
+    assert balanced("fn f(x) { [x] }")
+    assert !balanced("(]") && !balanced("((") && !balanced(")")
+}
+//#end

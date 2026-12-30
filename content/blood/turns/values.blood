@@ -1,0 +1,14 @@
+namespace course.turns.values
+
+//#solution
+pub fn receipt(item: str, price: u64, count: u64) -> str {
+    "$count x $item = ${price * count}"
+}
+//#end
+
+//#tests
+test "receipt lines" {
+    assert receipt("pen", 2, 3) == "3 x pen = 6"
+    assert receipt("book", 15, 1) == "1 x book = 15"
+}
+//#end

@@ -1,0 +1,24 @@
+namespace course.turns.structure
+
+const COURSE: str = "Blood"
+
+pub fn greet(name: str) -> str {
+    "Hello, $name! Welcome to $COURSE."
+}
+
+//#solution
+pub fn farewell(name: str) -> str {
+    "Goodbye, $name! Come back to $COURSE soon."
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("${greet("student")}\n")?
+    std.sys.Stdio.write_out("${farewell("student")}\n")?
+}
+//#end
+
+//#tests
+test "says goodbye by name" {
+    assert farewell("Ada") == "Goodbye, Ada! Come back to Blood soon."
+}
+//#end

@@ -30,9 +30,11 @@ const Navigation = () => {
   const toggleMobileMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
 
   const navItems = [
-    { name: "University", path: "/university" },
-    { name: "Professors", path: "/faculty" },
+    { name: "Home", path: "/university" },
     { name: "Courses", path: "/courses" },
+    { name: "Professors", path: "/faculty" },
+    { name: "Research", path: "/research" },
+    { name: "Open Source", path: "/opensource" },
   ];
 
   const pageOrder = navItems.map(item => item.path);
@@ -75,34 +77,32 @@ const Navigation = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-black/20 backdrop-blur-xl">
-      <div className="container-custom py-4 flex justify-between items-center px-4 lg:px-0">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-black/30 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-[1560px] items-center gap-8 px-5 py-4 sm:px-8">
         {/* Logo */}
         <Link
-          to="/"
+          to="/university"
           className="flex items-center space-x-3"
-          onClick={() => handleNavClick("/")}
+          onClick={() => handleNavClick("/university")}
         >
-          <img src={logoImg} alt="Logo" className="h-10 w-10 object-contain" />
+          <img src={logoImg} alt="" className="h-9 w-9 object-contain" />
+          <span className="text-[17px] font-semibold text-white">Anoneurx University</span>
         </Link>
 
         {/* Desktop Navigation */}
-        <div className="hidden lg:flex space-x-2">
+        <div className="ml-auto hidden lg:flex">
           {navItems.map((item) => (
             <Link
               key={item.name}
               to={item.path}
               aria-current={isActive(item.path) ? "page" : undefined}
-              className={`relative px-6 py-3 text-sm font-semibold transition-all duration-300 rounded-xl ${isActive(item.path)
-                  ? "text-white shadow-lg"
-                  : "text-white/90 hover:text-white hover:shadow-lg"
-                } group`}
+              className={`px-4 py-2.5 text-[15px] font-medium underline-offset-8 transition-colors hover:text-white ${isActive(item.path)
+                  ? "text-white underline decoration-2"
+                  : "text-white/80"
+                }`}
               onClick={() => handleNavClick(item.path)}
             >
               {item.name}
-              {!isActive(item.path) && (
-                <span className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-0 h-0.5 bg-gradient-to-r from-fuchsia-600 to-blue-700 transition-all duration-300 group-hover:w-full"></span>
-              )}
             </Link>
           ))}
         </div>
@@ -139,10 +139,9 @@ const Navigation = () => {
             <>
               <Link
                   to="/auth?mode=login"
-                  className="relative group text-white font-semibold px-4 py-2 rounded-lg transition-all duration-300"
+                  className="rounded-lg border border-white/30 px-5 py-2 text-[15px] font-medium text-white transition-colors hover:border-white hover:bg-white/10"
                 >
                   Login
-                  <span className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-0 h-0.5 bg-gradient-to-r from-fuchsia-600 to-blue-700 transition-all duration-300 group-hover:w-full"></span>
                 </Link>
             </>
           )}
@@ -151,7 +150,7 @@ const Navigation = () => {
         {/* Mobile Menu Button */}
         <button
           onClick={toggleMobileMenu}
-          className="lg:hidden p-2 rounded-lg text-gray-300 hover:bg-white/20"
+          className="ml-auto lg:hidden p-2 rounded-lg text-gray-300 hover:bg-white/20"
           aria-label="Toggle mobile menu"
         >
           {isMobileMenuOpen ? (
@@ -164,7 +163,7 @@ const Navigation = () => {
 
       {/* Mobile Menu */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden fixed inset-x-0 top-[72px] bg-black/60 backdrop-blur-3xl border-t border-white/10 z-50">
+        <div className="lg:hidden fixed inset-x-0 top-[72px] bg-[#0d0b1a] border-t border-white/10 z-50">
           <nav className="flex flex-col p-4 space-y-3">
 
             <div className="space-y-1">
@@ -177,7 +176,7 @@ const Navigation = () => {
                 >
                   {item.name}
                   {isActive(item.path) && (
-                    <span className="absolute left-1 top-1/2 -translate-y-1/2 w-1 h-5 bg-gradient-to-b from-fuchsia-600 to-blue-700 rounded-full transition-all duration-300"></span>
+                    <span className="absolute left-1 top-1/2 -translate-y-1/2 w-1 h-5 bg-white rounded-full transition-all duration-300"></span>
                   )}
                 </Link>
               ))}
@@ -212,7 +211,7 @@ const Navigation = () => {
                 <Link to="/auth" className="block" onClick={() => setIsMobileMenuOpen(false)}>
                     <Button className="w-full h-12 rounded-xl bg-white/10 text-white font-bold border border-white/10 active:scale-[0.98] transition-all relative group overflow-hidden">
                       <span className="relative z-10 text-white">Login</span>
-                      <div className="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-fuchsia-600/20 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      
                     </Button>
                   </Link>
               </div>

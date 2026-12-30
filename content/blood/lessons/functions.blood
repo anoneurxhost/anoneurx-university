@@ -1,0 +1,49 @@
+namespace course.functions
+
+//#functions
+pub fn area(width: u64, height: u64) -> u64 {
+    width * height               // the last expression is the result
+}
+
+pub fn first_even(xs: Vec<u64>) -> Option<u64> {
+    for x in xs {
+        if x % 2 == 0 { return .Some(x) }
+    }
+    .None
+}
+//#end
+
+test "functions" {
+    assert area(3, 4) == 12
+    assert first_even([3, 8, 10]) == .Some(8)
+    assert first_even([1]) == .None
+}
+
+//#closures
+test "closures" {
+    let scores: Vec<u64> = [40, 75, 90]
+    let passed = scores.filter { s => s >= 50 }
+    let doubled = scores.map { s => s * 2 }
+    assert passed.len() == 2
+    assert doubled[0] == 80
+}
+//#end
+
+//#higher
+pub fn twice<T>(x: T, f: T -> T from { f }) -> T { f(f(x)) }
+
+test "a function that takes a function" {
+    let start: u64 = 5
+    assert twice(start, { n => n + 3 }) == 11
+}
+//#end
+
+//#contracts
+pub fn average(total: u64, count: u64) -> u64
+    requires count > 0
+{
+    total / count
+}
+//#end
+
+test "contracts" { assert average(9, 3) == 3 }

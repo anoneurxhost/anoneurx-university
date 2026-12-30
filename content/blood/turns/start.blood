@@ -1,0 +1,8 @@
+namespace course.turns.start
+
+//#solution
+test "my first sum" {
+    let sum: u64 = 2 + 3
+    assert sum == 5
+}
+//#end

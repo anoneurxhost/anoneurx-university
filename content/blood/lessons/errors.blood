@@ -1,0 +1,54 @@
+namespace course.errors
+
+//#errors
+@derive(Copy, Show)
+pub enum BankError {
+    Empty
+    TooMuch { short_by: u64 }
+}
+
+pub fn withdraw(balance: u64, amount: u64) -> u64 fails { BankError } {
+    if balance == 0 { fail .Empty }
+    if amount > balance { fail .TooMuch { short_by: amount - balance } }
+    balance - amount
+}
+
+/// `?` passes a failure to the caller.
+pub fn withdraw_twice(balance: u64, amount: u64) -> u64 fails { BankError } {
+    let left = withdraw(balance, amount)?
+    withdraw(left, amount)?
+}
+//#end
+
+//#handling
+pub fn message(balance: u64, amount: u64) -> str {
+    try {
+        let left = withdraw(balance, amount)?
+        "left: $left"
+    } catch {
+        BankError.Empty => "the account is empty"
+        BankError.TooMuch { short_by } => "short by $short_by"
+    }
+}
+
+test "handle failures" {
+    assert message(100, 30) == "left: 70"
+    assert message(100, 130) == "short by 30"
+    assert message(0, 1) == "the account is empty"
+    assert (withdraw_twice(50, 40) ?? 0) == 0    // `??` replaces any failure
+}
+//#end
+
+//#defer
+fn steps(mut log: Vec<str>) {
+    defer log.push("close")      // runs when the function ends
+    log.push("open")
+    log.push("work")
+}
+
+test "defer" {
+    let log: Vec<str> = []
+    steps(mut log)
+    assert std.text.join(log, " ") == "open work close"
+}
+//#end

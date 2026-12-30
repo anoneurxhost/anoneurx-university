@@ -1,37 +1,20 @@
-import React from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { Clock, Star, Users, BookOpen, CheckCircle, ArrowLeft, GraduationCap } from 'lucide-react';
-import { motion } from 'framer-motion';
-import PageTransition from "@/components/PageTransition";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-
-import neuralImg from "@/assets/courses/neural-networks.jpg";
-import roboticsImg from "@/assets/courses/robotics-kinematics.jpg";
-import kernelImg from "@/assets/courses/kernel-development.jpg";
-import blockchainImg from "@/assets/courses/blockchain-infra.jpg";
-import aerospaceImg from "@/assets/courses/aerospace-101.jpg";
-import quantumImg from "@/assets/courses/quantum-fundamentals.jpg";
-import cybersecurityImg from "@/assets/courses/cybersecurity.jpg";
-import dataScienceImg from "@/assets/courses/data-science.jpg";
-import cloudImg from "@/assets/courses/cloud-computing.jpg";
-import cvImg from "@/assets/courses/computer-vision.jpg";
-import embeddedImg from "@/assets/courses/embedded-systems.jpg";
-import nlpImg from "@/assets/courses/nlp.jpg";
-
-const fadeUp = { hidden: { opacity: 0, y: 8 }, visible: { opacity: 1, y: 0 } };
+import { Link, useParams } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import { ChalkDrawing } from "@/components/ChalkDrawing";
+import BreadcrumbTrail from "@/components/site/BreadcrumbTrail";
+import Page, { Section, primaryButton, quietLink } from "@/components/site/Page";
+import { courses } from "@/data/courses";
 
 const coursesData: Record<string, {
-  title: string; category: string; duration: string; rating: number; students: string;
-  instructor: string; level: string; description: string; image: string;
+  title: string; category: string; duration: string;
+  instructor: string; level: string; description: string;
   prerequisites: string[];
   modules: { title: string; lessons: number; duration: string }[];
   outcomes: string[];
 }> = {
   'neural-networks': {
-    title: 'Advanced Neural Networks', category: 'AI', duration: '12 Weeks', rating: 4.9, students: '1,200+',
-    instructor: 'Dr. Sarah Chen', level: 'Advanced', image: neuralImg,
+    title: 'Advanced Neural Networks', category: 'AI', duration: '12 Weeks',
+    instructor: 'Dr. Sarah Chen', level: 'Advanced',
     description: 'Dive deep into convolutional, recurrent, and transformer architectures. Learn to design, train, and deploy neural networks for real-world applications in computer vision, natural language processing, and generative AI.',
     prerequisites: ['Linear Algebra & Calculus', 'Python Programming', 'Machine Learning Fundamentals'],
     modules: [
@@ -45,8 +28,8 @@ const coursesData: Record<string, {
     outcomes: ['Design custom neural network architectures', 'Train models on large-scale datasets', 'Deploy models to production environments', 'Understand attention mechanisms and transformers'],
   },
   'robotics-kinematics': {
-    title: 'Robotics Kinematics', category: 'Robotics', duration: '10 Weeks', rating: 4.8, students: '850+',
-    instructor: 'Prof. James Mitchell', level: 'Intermediate', image: roboticsImg,
+    title: 'Robotics Kinematics', category: 'Robotics', duration: '10 Weeks',
+    instructor: 'Prof. James Mitchell', level: 'Intermediate',
     description: 'Master forward and inverse kinematics, trajectory planning, and motion control for robotic manipulators and mobile robots.',
     prerequisites: ['Physics (Mechanics)', 'Linear Algebra', 'Basic Programming'],
     modules: [
@@ -59,8 +42,8 @@ const coursesData: Record<string, {
     outcomes: ['Solve kinematic equations for robotic arms', 'Implement trajectory planners', 'Understand Jacobian-based control', 'Design motion profiles for smooth operation'],
   },
   'kernel-development': {
-    title: 'Secure Kernel Development', category: 'OS', duration: '15 Weeks', rating: 4.7, students: '2,100+',
-    instructor: 'Dr. Anton Volkov', level: 'Advanced', image: kernelImg,
+    title: 'Secure Kernel Development', category: 'OS', duration: '15 Weeks',
+    instructor: 'Dr. Anton Volkov', level: 'Advanced',
     description: 'Build secure operating system kernels from scratch. Learn memory management, process scheduling, file systems, and security hardening techniques.',
     prerequisites: ['C Programming', 'Computer Architecture', 'Operating Systems Basics'],
     modules: [
@@ -75,8 +58,8 @@ const coursesData: Record<string, {
     outcomes: ['Write a minimal OS kernel in C', 'Implement virtual memory', 'Design secure IPC mechanisms', 'Harden kernels against common exploits'],
   },
   'blockchain-infra': {
-    title: 'Blockchain Infrastructure', category: 'Blockchain', duration: '8 Weeks', rating: 4.9, students: '1,500+',
-    instructor: 'Prof. Liam Torres', level: 'Intermediate', image: blockchainImg,
+    title: 'Blockchain Infrastructure', category: 'Blockchain', duration: '8 Weeks',
+    instructor: 'Prof. Liam Torres', level: 'Intermediate',
     description: 'Understand blockchain internals, consensus mechanisms, smart contract development, and decentralized application architecture.',
     prerequisites: ['Data Structures', 'Cryptography Basics', 'JavaScript or Solidity'],
     modules: [
@@ -89,8 +72,8 @@ const coursesData: Record<string, {
     outcomes: ['Build and deploy smart contracts', 'Understand PoW, PoS, and BFT', 'Design decentralized applications', 'Audit contracts for vulnerabilities'],
   },
   'aerospace-101': {
-    title: 'Aerospace Engineering 101', category: 'Space Tech', duration: '12 Weeks', rating: 5.0, students: '600+',
-    instructor: 'Dr. Amara Okafor', level: 'Beginner', image: aerospaceImg,
+    title: 'Aerospace Engineering 101', category: 'Space Tech', duration: '12 Weeks',
+    instructor: 'Dr. Amara Okafor', level: 'Beginner',
     description: 'Introduction to aerospace engineering covering aerodynamics, propulsion, orbital mechanics, and spacecraft design fundamentals.',
     prerequisites: ['High School Physics', 'Basic Mathematics'],
     modules: [
@@ -104,8 +87,8 @@ const coursesData: Record<string, {
     outcomes: ['Understand lift, drag, and thrust principles', 'Calculate orbital parameters', 'Design basic spacecraft subsystems', 'Plan a simple space mission'],
   },
   'quantum-fundamentals': {
-    title: 'Quantum Computing Fundamentals', category: 'Physics', duration: '14 Weeks', rating: 4.8, students: '400+',
-    instructor: 'Prof. Elena Ricci', level: 'Advanced', image: quantumImg,
+    title: 'Quantum Computing Fundamentals', category: 'Physics', duration: '14 Weeks',
+    instructor: 'Prof. Elena Ricci', level: 'Advanced',
     description: 'Explore quantum bits, quantum gates, entanglement, and quantum algorithms. Hands-on with simulators and real quantum hardware.',
     prerequisites: ['Linear Algebra', 'Complex Numbers', 'Basic Quantum Physics'],
     modules: [
@@ -120,8 +103,8 @@ const coursesData: Record<string, {
     outcomes: ['Manipulate quantum states mathematically', "Implement Shor's and Grover's algorithms", 'Use quantum simulators', 'Understand quantum error correction codes'],
   },
   'cybersecurity-ops': {
-    title: 'Cybersecurity Operations', category: 'Cybersecurity', duration: '10 Weeks', rating: 4.9, students: '1,800+',
-    instructor: 'Dr. Maya Patel', level: 'Intermediate', image: cybersecurityImg,
+    title: 'Cybersecurity Operations', category: 'Cybersecurity', duration: '10 Weeks',
+    instructor: 'Dr. Maya Patel', level: 'Intermediate',
     description: 'Master penetration testing, threat analysis, incident response, and security architecture. Learn to defend systems against modern cyber threats using industry-standard tools and frameworks.',
     prerequisites: ['Networking Fundamentals (TCP/IP)', 'Linux Command Line', 'Basic Programming (Python preferred)'],
     modules: [
@@ -135,8 +118,8 @@ const coursesData: Record<string, {
     outcomes: ['Conduct penetration tests on web applications', 'Analyze and respond to security incidents', 'Implement zero-trust architecture', 'Use tools like Burp Suite, Metasploit, and Wireshark'],
   },
   'data-science-ml': {
-    title: 'Data Science & Machine Learning', category: 'Data Science', duration: '16 Weeks', rating: 4.8, students: '3,200+',
-    instructor: 'Prof. David Kim', level: 'Intermediate', image: dataScienceImg,
+    title: 'Data Science & Machine Learning', category: 'Data Science', duration: '16 Weeks',
+    instructor: 'Prof. David Kim', level: 'Intermediate',
     description: 'From data wrangling to model deployment. Master statistical analysis, machine learning algorithms, and data visualization using Python, Pandas, and Scikit-learn.',
     prerequisites: ['Statistics & Probability', 'Python Programming', 'Basic Linear Algebra'],
     modules: [
@@ -152,8 +135,8 @@ const coursesData: Record<string, {
     outcomes: ['Clean and transform raw datasets', 'Build predictive models with Scikit-learn', 'Create interactive dashboards and visualizations', 'Deploy ML models using Flask and Docker'],
   },
   'cloud-architecture': {
-    title: 'Cloud Architecture & DevOps', category: 'Cloud', duration: '10 Weeks', rating: 4.7, students: '2,400+',
-    instructor: 'Dr. Rachel Foster', level: 'Intermediate', image: cloudImg,
+    title: 'Cloud Architecture & DevOps', category: 'Cloud', duration: '10 Weeks',
+    instructor: 'Dr. Rachel Foster', level: 'Intermediate',
     description: 'Design scalable cloud infrastructure using AWS, Docker, and Kubernetes. Learn CI/CD pipelines, infrastructure-as-code, and monitoring for production systems.',
     prerequisites: ['Linux Administration', 'Networking Basics', 'Version Control (Git)'],
     modules: [
@@ -167,8 +150,8 @@ const coursesData: Record<string, {
     outcomes: ['Architect highly available cloud systems', 'Containerize and orchestrate microservices', 'Automate deployments with CI/CD', 'Manage infrastructure with Terraform'],
   },
   'computer-vision': {
-    title: 'Computer Vision & Image Processing', category: 'AI', duration: '11 Weeks', rating: 4.9, students: '950+',
-    instructor: 'Dr. Sarah Chen', level: 'Advanced', image: cvImg,
+    title: 'Computer Vision & Image Processing', category: 'AI', duration: '11 Weeks',
+    instructor: 'Dr. Sarah Chen', level: 'Advanced',
     description: 'Explore image classification, object detection, segmentation, and generative vision models. Build real-world CV applications using PyTorch and OpenCV.',
     prerequisites: ['Python Programming', 'Neural Networks Basics', 'Linear Algebra'],
     modules: [
@@ -182,8 +165,8 @@ const coursesData: Record<string, {
     outcomes: ['Build image classification pipelines', 'Implement real-time object detection', 'Train segmentation models for medical imaging', 'Generate images using diffusion models'],
   },
   'embedded-systems': {
-    title: 'Embedded Systems & IoT', category: 'Robotics', duration: '12 Weeks', rating: 4.6, students: '720+',
-    instructor: 'Prof. James Mitchell', level: 'Intermediate', image: embeddedImg,
+    title: 'Embedded Systems & IoT', category: 'Robotics', duration: '12 Weeks',
+    instructor: 'Prof. James Mitchell', level: 'Intermediate',
     description: 'Design and program embedded systems using ARM microcontrollers. Build IoT solutions with sensor networks, RTOS, and wireless communication protocols.',
     prerequisites: ['C Programming', 'Basic Electronics', 'Digital Logic'],
     modules: [
@@ -197,8 +180,8 @@ const coursesData: Record<string, {
     outcomes: ['Program ARM Cortex-M microcontrollers', 'Build real-time embedded applications', 'Design IoT sensor networks', 'Implement wireless communication protocols'],
   },
   'nlp-transformers': {
-    title: 'NLP & Transformer Models', category: 'AI', duration: '10 Weeks', rating: 4.8, students: '1,100+',
-    instructor: 'Dr. Aisha Rahman', level: 'Advanced', image: nlpImg,
+    title: 'NLP & Transformer Models', category: 'AI', duration: '10 Weeks',
+    instructor: 'Dr. Aisha Rahman', level: 'Advanced',
     description: 'Master natural language processing from tokenization to large language models. Fine-tune transformers for text classification, summarization, translation, and question answering.',
     prerequisites: ['Python Programming', 'Deep Learning Basics', 'Linear Algebra'],
     modules: [
@@ -215,120 +198,83 @@ const coursesData: Record<string, {
 
 const CourseDetail = () => {
   const { courseId } = useParams<{ courseId: string }>();
-  const course = courseId ? coursesData[courseId] : null;
+  const course = courseId ? coursesData[courseId] : undefined;
 
   if (!course) {
     return (
-      <PageTransition>
-        <div className="min-h-screen pt-24 pb-16 flex items-center justify-center text-white">
-          <div className="text-center space-y-4">
-            <h1 className="text-4xl font-bold">Course Not Found</h1>
-            <p className="text-base text-gray-400">The course you're looking for doesn't exist.</p>
-            <Button asChild><Link to="/courses">Browse Courses</Link></Button>
-          </div>
+      <Page className="grid items-center gap-10 pt-14 md:grid-cols-2">
+        <div className="space-y-6">
+          <h1 className="text-5xl tracking-tight">We don't have this course</h1>
+          <p className="max-w-[48ch] text-xl leading-relaxed">Its outline may not be published yet, or the address may be wrong.</p>
+          <Link to="/courses" className={primaryButton}>See all courses</Link>
         </div>
-      </PageTransition>
+        <ChalkDrawing name="dish" className="w-full max-w-md" />
+      </Page>
     );
   }
 
-  const getLevelColor = (level: string) => {
-    switch (level) {
-      case 'Beginner': return 'bg-green-500/20 text-green-300 border-green-500/30';
-      case 'Intermediate': return 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30';
-      case 'Advanced': return 'bg-red-500/20 text-red-300 border-red-500/30';
-      default: return '';
-    }
-  };
-
-  const totalLessons = course.modules.reduce((sum, m) => sum + m.lessons, 0);
+  const drawing = courses.find(({ id }) => id === courseId)?.drawing;
+  const facts = [
+    ["Subject", course.category],
+    ["Level", course.level],
+    ["Length", `${course.duration.toLowerCase()}, ${course.modules.reduce((sum, { lessons }) => sum + lessons, 0)} lessons`],
+    ["Teacher", course.instructor],
+  ];
 
   return (
-    <PageTransition>
-      <div className="min-h-screen pt-24 pb-16 bg-transparent">
-        <div className="container-responsive text-white">
-          <div className="max-w-4xl mx-auto space-y-10">
-            <Link to="/courses" className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors">
-              <ArrowLeft className="w-4 h-4" /> Back to Courses
-            </Link>
-
-            <motion.div initial="hidden" animate="visible" variants={fadeUp}>
-              <div className="rounded-2xl overflow-hidden aspect-video">
-                <img src={course.image} alt={course.title} className="w-full h-full object-cover" width={800} height={512} />
-              </div>
-            </motion.div>
-
-            <motion.div initial="hidden" animate="visible" variants={fadeUp} transition={{ delay: 0.1 }} className="space-y-4">
-              <div className="flex flex-wrap gap-2">
-                <Badge className="bg-primary/20 text-primary border-primary/20 text-xs">{course.category}</Badge>
-                <Badge className={`text-xs ${getLevelColor(course.level)}`}>{course.level}</Badge>
-              </div>
-              <h1 className="text-4xl md:text-5xl font-bold">{course.title}</h1>
-              <p className="text-base text-gray-300 leading-relaxed">{course.description}</p>
-              <div className="flex flex-wrap gap-6 text-sm text-gray-400">
-                <span className="flex items-center gap-1.5"><Clock className="w-4 h-4" />{course.duration}</span>
-                <span className="flex items-center gap-1.5"><Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />{course.rating}</span>
-                <span className="flex items-center gap-1.5"><Users className="w-4 h-4" />{course.students} students</span>
-                <span className="flex items-center gap-1.5"><BookOpen className="w-4 h-4" />{totalLessons} lessons</span>
-              </div>
-              <p className="text-sm text-gray-400">Instructor: <span className="text-white font-medium">{course.instructor}</span></p>
-            </motion.div>
-
-            <section className="space-y-4">
-              <h2 className="text-2xl font-semibold">Curriculum</h2>
-              <div className="space-y-3">
-                {course.modules.map((mod, i) => (
-                  <motion.div key={i} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} transition={{ delay: i * 0.05 }}>
-                    <Card className="bg-white/[0.03] backdrop-blur-2xl border-white/[0.08]">
-                      <CardContent className="p-4 flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center text-sm font-bold text-primary">{i + 1}</div>
-                          <div>
-                            <p className="text-base font-medium text-white">{mod.title}</p>
-                            <p className="text-sm text-gray-400">{mod.lessons} lessons · {mod.duration}</p>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                ))}
-              </div>
-            </section>
-
-            <section className="space-y-4">
-              <h2 className="text-2xl font-semibold">Prerequisites</h2>
-              <ul className="space-y-2">
-                {course.prerequisites.map((prereq, i) => (
-                  <li key={i} className="flex items-center gap-2 text-base text-gray-300">
-                    <CheckCircle className="w-4 h-4 text-primary shrink-0" /> {prereq}
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            <section className="space-y-4">
-              <h2 className="text-2xl font-semibold">What You'll Learn</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {course.outcomes.map((outcome, i) => (
-                  <div key={i} className="flex items-start gap-2 text-base text-gray-300">
-                    <GraduationCap className="w-4 h-4 text-green-400 shrink-0 mt-1" /> {outcome}
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            <Card className="bg-gradient-to-r from-primary/10 to-blue-500/10 border-primary/20">
-              <CardContent className="p-8 text-center space-y-4">
-                <h2 className="text-2xl font-semibold">Ready to Start Learning?</h2>
-                <p className="text-base text-gray-300">Join {course.students} students already enrolled in this course.</p>
-                <Button size="lg" className="px-8" asChild>
-                  <Link to={`/courses/${courseId}/enroll`}>Apply Now</Link>
-                </Button>
-              </CardContent>
-            </Card>
+    <Page className="space-y-16 pt-10">
+      <header className="space-y-8">
+        <BreadcrumbTrail items={[{ name: "Courses", to: "/courses" }, { name: course.title }]} />
+        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16">
+          <div className="space-y-7">
+            <h1 className="text-balance text-4xl tracking-tight sm:text-6xl">{course.title}</h1>
+            <p className="max-w-[60ch] text-xl leading-relaxed">{course.description}</p>
+            <dl className="grid max-w-2xl grid-cols-2 gap-x-10 gap-y-5">
+              {facts.map(([label, value]) => (
+                <div key={label}>
+                  <dt className="text-[#bcb9cb]">{label}</dt>
+                  <dd className="text-lg font-medium text-white">{value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
+          {drawing && <ChalkDrawing name={drawing} className="mx-auto w-full max-w-md lg:max-w-none" />}
         </div>
-      </div>
-    </PageTransition>
+      </header>
+
+      <Section title="What you will learn">
+        <ul className="list-disc space-y-3 pl-5 text-lg marker:text-primary">
+          {course.outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}
+        </ul>
+      </Section>
+
+      <Section title="Course outline">
+        <ol className="divide-y divide-[#dddce6]/15">
+          {course.modules.map(({ title, lessons, duration }, i) => (
+            <li key={title} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-4 py-4 first:pt-0 sm:grid-cols-[2rem_minmax(0,1fr)_auto]">
+              <span className="text-lg font-semibold tabular-nums text-primary">{i + 1}</span>
+              <span className="text-lg font-medium text-white">{title}</span>
+              <span className="col-start-2 text-[#bcb9cb] sm:col-start-3">{lessons} lessons, {duration}</span>
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      <Section title="Before you start">
+        <p className="mb-4 text-lg">You should already know:</p>
+        <ul className="list-disc space-y-3 pl-5 text-lg marker:text-primary">
+          {course.prerequisites.map((item) => <li key={item}>{item}</li>)}
+        </ul>
+      </Section>
+
+      <Section title="Applying">
+        <p className="max-w-[56ch] text-lg leading-relaxed">Applications are not open yet. We will publish the date of the first intake on our home page. Until then, you can take the free Blood programming course.</p>
+        <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-5">
+          <Link to="/courses/blood-language" className={primaryButton}>Start the Blood course <ArrowRight className="h-4 w-4" /></Link>
+          <Link to="/university/contact" className={quietLink}>Ask a question</Link>
+        </div>
+      </Section>
+    </Page>
   );
 };
 

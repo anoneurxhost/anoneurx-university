@@ -133,7 +133,7 @@ const SEO = ({
       ["property", "og:image", ogImage],
       ["property", "og:image:width", "1200"],
       ["property", "og:image:height", "630"],
-      ["property", "og:image:alt", "Anoneurx"],
+      ["property", "og:image:alt", fullTitle],
       ["name", "twitter:card", "summary_large_image"],
       ["name", "twitter:title", fullTitle],
       ["name", "twitter:description", description],
@@ -157,6 +157,7 @@ const SEO = ({
       ) : (
         <link rel="canonical" href={url} />
       )}
+      {!noindex && <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />}
 
       {ldArray.map((ld, i) => (
         <script key={i} type="application/ld+json">{JSON.stringify(ld)}</script>

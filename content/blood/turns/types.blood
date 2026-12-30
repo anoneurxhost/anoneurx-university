@@ -1,0 +1,27 @@
+namespace course.turns.types
+
+//#solution
+@derive(Copy, Eq, Show)
+pub enum Light {
+    Red
+    Green
+    Amber
+}
+
+pub fn Light.next(light: Light) -> Light {
+    match light {
+        .Red => .Green
+        .Green => .Amber
+        .Amber => .Red
+    }
+}
+//#end
+
+//#tests
+test "the light changes in order" {
+    let light: Light = .Red
+    assert light.next() == .Green
+    assert light.next().next() == .Amber
+    assert light.next().next().next() == .Red
+}
+//#end

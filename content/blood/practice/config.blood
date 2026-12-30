@@ -1,0 +1,25 @@
+namespace course.practice.config
+
+//#solution
+pub fn read_port(path: str) -> u64 needs { std.sys.Fs } {
+    let text = std.sys.Fs.read_text(path) ?? ""
+    for line in text.lines() {
+        if line.starts_with("port=") {
+            return std.num.parse_u64(line[5..].trim()) ?? 8080
+        }
+    }
+    8080
+}
+//#end
+
+//#tests
+test "config cases" {
+    provide { std.sys.MemFs } {
+        assert read_port("/app.conf") == 8080
+        std.sys.write_text("/app.conf", "host=local\nport=3000\n")?
+        assert read_port("/app.conf") == 3000
+        std.sys.write_text("/app.conf", "port=abc\n")?
+        assert read_port("/app.conf") == 8080
+    }
+}
+//#end

@@ -15,8 +15,8 @@
     --popover: 0 0% 12%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 217 91% 60%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 304 80% 80%;
+    --primary-foreground: 248 45% 8%;
 
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
@@ -166,7 +166,7 @@
   body {
     @apply bg-background text-foreground;
     font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #2a2a2a 100%);
+    background: #0b0a1d;
     min-height: 100vh;
     width: 100%;
     max-width: 100vw;
@@ -262,16 +262,16 @@
   }
   
   ::-webkit-scrollbar-track {
-    background: #1a1a1a;
+    background: #07070f;
   }
   
   ::-webkit-scrollbar-thumb {
-    background: linear-gradient(to bottom, #3b82f6, #1d4ed8);
+    background: #5a5673;
     border-radius: 3px;
   }
   
   ::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(to bottom, #1d4ed8, #1e40af);
+    background: #8480a0;
   }
 
   /* Prevent horizontal overflow */
@@ -299,6 +299,20 @@
     color: inherit;
   }
 }
+
+/* Chalk drawings (components/ChalkDrawing.tsx) draw themselves once when the page opens. */
+@media (prefers-reduced-motion: no-preference) {
+  .chalk-draw path,
+  .chalk-draw circle {
+    stroke-dasharray: 1;
+    animation: chalk-draw 1.6s ease-out backwards;
+  }
+  .chalk-draw .later { animation-delay: 1.1s; }
+  .chalk-label { animation: fadeIn 0.6s ease-out 1.8s backwards; }
+  .chalk-craft { animation: chalk-travel 3.2s cubic-bezier(0.3, 0, 0.5, 1) 2.2s both; }
+}
+@keyframes chalk-draw { from { stroke-dashoffset: 1; } }
+@keyframes chalk-travel { from { offset-distance: 0%; } }
 
 @layer utilities {
   /* Mobile-first responsive utilities */
@@ -708,5 +722,31 @@
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
+  }
+}
+
+/* One row that scrolls sideways on phones. The fade shows that there is more. */
+@media (max-width: 639px) {
+  .scroll-row {
+    position: relative;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, transparent, #000 20px calc(100% - 44px), transparent);
+  }
+  .scroll-row::-webkit-scrollbar { display: none; }
+}
+
+/* The university background, in the colours of the logo: navy ink, a faint crimson and magenta glow, fine grain. */
+.ink {
+  background:
+    url("./assets/grain.png"),
+    radial-gradient(ellipse 62% 75% at 104% -8%, rgb(173 5 105 / 0.34), rgb(140 2 168 / 0.14) 45%, transparent 75%),
+    radial-gradient(ellipse 105% 130% at 76% 26%, #1c1552 0%, #140f39 32%, #0b0a1d 64%, #06060d 100%);
+}
+@media (max-width: 768px) {
+  .ink {
+    background:
+      url("./assets/grain.png"),
+      radial-gradient(ellipse 110% 45% at 105% -5%, rgb(173 5 105 / 0.34), rgb(140 2 168 / 0.14) 45%, transparent 75%),
+      radial-gradient(ellipse 160% 90% at 72% 20%, #1c1552 0%, #140f39 32%, #0b0a1d 64%, #06060d 100%);
   }
 }

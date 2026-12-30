@@ -1,0 +1,21 @@
+namespace course.turns.services
+
+//#solution
+pub fn count_matches(path: str, word: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let found: u64 = 0
+    for line in std.sys.Fs.read_text(path)?.lines() {
+        if line.contains(word) { found += 1 }
+    }
+    found
+}
+//#end
+
+//#tests
+test "count matching lines" {
+    provide { std.sys.MemFs } {
+        std.sys.write_text("/log.txt", "ok\nerror: disk\nok\nerror: net\n")?
+        assert count_matches("/log.txt", "error")? == 2
+        assert count_matches("/log.txt", "panic")? == 0
+    }
+}
+//#end

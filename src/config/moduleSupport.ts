@@ -1,5 +1,12 @@
 import { Users, Github, ShieldAlert, CreditCard, Server, GraduationCap, LifeBuoy, type LucideIcon } from "lucide-react";
-import type { ModuleContactChannel } from "@/components/site/ModuleContactSection";
+
+export interface ModuleContactChannel {
+  icon?: LucideIcon;
+  label: string;
+  value: string;
+  href?: string;
+  note?: string;
+}
 
 export interface ModuleSupportConfig {
   slug: string;

@@ -1,0 +1,22 @@
+namespace course.practice.search
+
+//#solution
+pub fn search(xs: Vec<i64>, want: i64) -> Option<u64> {
+    loop (low: u64 = 0, high: u64 = xs.len()) {
+        if low >= high { break .None }
+        let mid = low + (high - low) / 2
+        if xs[mid] == want { break .Some(mid) }
+        if xs[mid] < want { continue(mid + 1, high) }
+        continue(low, mid)
+    }
+}
+//#end
+
+//#tests
+test "search cases" {
+    let xs: Vec<i64> = [-5, 1, 4, 9, 12]
+    assert search(xs, 9) == .Some(3)
+    assert search(xs, -5) == .Some(0)
+    assert search(xs, 2) == .None
+}
+//#end

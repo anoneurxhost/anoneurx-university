@@ -18,7 +18,8 @@ const InternList = React.lazy(() => import('./pages/intern/InternList'));
 const InternProfile = React.lazy(() => import('./pages/intern/InternProfile'));
 const ModuleSupportPage = React.lazy(() => import('./pages/common/ModuleSupportPage'));
 const CourseDetail = React.lazy(() => import('./pages/courses/CourseDetail'));
-const EnrollForm = React.lazy(() => import('./pages/courses/EnrollForm'));
+const BloodCourse = React.lazy(() => import('./pages/courses/BloodCourse'));
+const Applications = React.lazy(() => import('./pages/courses/Applications'));
 const NotFound = React.lazy(() => import('./pages/other/NotFound'));
 
 /** /auth, /login and /signup -> auth.anoneurx.com, and back to this site afterwards */
@@ -48,8 +49,10 @@ function App() {
                     <Route path="intern/:department/:name" element={<InternProfile />} />
                     <Route path="university" element={<University />} />
                     <Route path="courses" element={<Courses />} />
+                    <Route path="courses/blood-language" element={<BloodCourse />} />
+                    <Route path="courses/blood-language/:chapterId" element={<BloodCourse />} />
                     <Route path="courses/:courseId" element={<CourseDetail />} />
-                    <Route path="courses/:courseId/enroll" element={<EnrollForm />} />
+                    <Route path="courses/:courseId/enroll" element={<Applications />} />
                     <Route path="faculty" element={<Professors />} />
                     <Route path="university/contact" element={<ModuleSupportPage configKey="university-contact" />} />
                     <Route path="university/support" element={<ModuleSupportPage configKey="university-support" />} />
@@ -57,8 +60,8 @@ function App() {
                     <Route path="auth" element={<ToAuth />} />
                     <Route path="login" element={<ToAuth mode="login" />} />
                     <Route path="signup" element={<ToAuth mode="signup" />} />
+                    <Route path="*" element={<NotFound />} />
                   </Route>
-                  <Route path="*" element={<NotFound />} />
                 </Routes>
               </Suspense>
               <CookieConsent />

@@ -1,0 +1,38 @@
+namespace course.concurrency
+
+//#tasks
+fn load_price() -> u64 { 40 }
+fn load_tax() -> u64 { 8 }
+
+/// Runs both arms and waits for both results.
+fn full_price() -> u64 needs { std.tasks.Tasks } {
+    let (price, tax) = all { load_price(), load_tax() }
+    price + tax
+}
+
+test "all waits for every task" {
+    provide { std.tasks.Tasks.Deterministic } {
+        assert full_price() == 48
+    }
+}
+
+test "race keeps the first result" {
+    provide { std.tasks.Tasks.Deterministic } {
+        let source = race {
+            { std.tasks.sleep(std.time.millis(40))?; "primary" },
+            { std.tasks.sleep(std.time.millis(10))?; "replica" },
+        }
+        assert source == "replica"
+    }
+}
+//#end
+
+//#parmap
+test "par_map keeps the order" {
+    provide { std.tasks.PoolTasks } {
+        let xs: Vec<u64> = [1, 2, 3, 4]
+        let squares = std.tasks.par_map(xs, { x => x * x })
+        assert squares[3] == 16
+    }
+}
+//#end

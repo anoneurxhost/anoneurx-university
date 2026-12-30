@@ -1,0 +1,49 @@
+namespace course.ownership
+
+//#ownership
+fn total(xs: Vec<u64>) -> u64 {          // borrows: read only
+    let sum: u64 = 0
+    for x in xs { sum += x }
+    sum
+}
+
+fn add_bonus(mut xs: Vec<u64>) {         // may change the caller's value
+    xs.push(100)
+}
+
+fn finish(move xs: Vec<u64>) -> Vec<u64> {    // takes ownership
+    xs.sort()
+    xs
+}
+
+test "borrow, mut and move" {
+    let xs: Vec<u64> = [30, 10]
+    assert total(xs) == 40
+    add_bonus(mut xs)
+    assert xs.len() == 3
+    let sorted = finish(move xs)         // xs can't be used after this
+    assert sorted[0] == 10
+}
+//#end
+
+//#clone
+test "clone makes a second owner" {
+    let original: Vec<u64> = [1, 2]
+    let copy = original.clone()
+    copy.push(3)
+    assert original.len() == 2 && copy.len() == 3
+}
+//#end
+
+//#views
+/// Lends part of `s` without copying it.
+pub fn first_word(s: str) -> view str {
+    let end = s.find(" ") ?? s.len()
+    s[0..end]
+}
+
+test "views" {
+    let text = "blood is fast"
+    assert first_word(text) == "blood"
+}
+//#end

@@ -1,0 +1,17 @@
+namespace course.turns.reference
+
+//#solution
+fn add_one(mut xs: Vec<u64>) {
+    xs.push(1)
+}
+
+fn count(move xs: Vec<u64>) -> u64 { xs.len() }
+
+test "three mistakes" {
+    let xs: Vec<u64> = [3, 2]
+    add_one(mut xs)
+    let size = count(move xs.clone())
+    let first: Option<u64> = .Some(xs[0])
+    assert size == 3 && first == .Some(3)
+}
+//#end

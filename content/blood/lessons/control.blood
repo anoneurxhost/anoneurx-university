@@ -1,0 +1,56 @@
+namespace course.control
+
+//#if
+pub fn grade(score: u64) -> str {
+    if score >= 80 { "A" } else if score >= 60 { "B" } else { "C" }
+}
+//#end
+
+test "grades by score" { assert grade(85) == "A" && grade(60) == "B" && grade(2) == "C" }
+
+//#for
+pub fn sum_to(n: u64) -> u64 {
+    let total: u64 = 0
+    for i in 1..=n { total += i }    // 1..n would stop before n
+    total
+}
+
+pub fn count_long(words: Vec<str>) -> u64 {
+    let found: u64 = 0
+    for word in words {
+        if word.len() < 5 { continue }
+        found += 1
+    }
+    found
+}
+//#end
+
+test "for loops" {
+    assert sum_to(4) == 10
+    assert count_long(["blood", "is", "native"]) == 2
+}
+
+//#while
+pub fn halvings(n: u64) -> u64 {
+    let left = n
+    let steps: u64 = 0
+    while left > 1 {
+        left /= 2
+        steps += 1
+    }
+    steps
+}
+//#end
+
+test "while loops" { assert halvings(16) == 4 }
+
+//#loop
+pub fn gcd(a: u64, b: u64) -> u64 {
+    loop (x: u64 = a, y: u64 = b) {
+        if y == 0 { break x }    // the loop's value
+        continue(y, x % y)       // the next x and y
+    }
+}
+//#end
+
+test "loop with state" { assert gcd(48, 18) == 6 }

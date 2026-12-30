@@ -1,0 +1,21 @@
+namespace course.turns.control
+
+//#solution
+pub fn digit_sum(n: u64) -> u64 {
+    let left = n
+    let sum: u64 = 0
+    while left > 0 {
+        sum += left % 10
+        left /= 10
+    }
+    sum
+}
+//#end
+
+//#tests
+test "digit sums" {
+    assert digit_sum(4096) == 19
+    assert digit_sum(7) == 7
+    assert digit_sum(0) == 0
+}
+//#end

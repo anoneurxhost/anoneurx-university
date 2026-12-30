@@ -1,189 +1,131 @@
-import React, { useState } from 'react';
-import { Search, Clock, Star, Users, ArrowRight, GitCompareArrows } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import PageTransition from "@/components/PageTransition";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
-import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { ArrowRight, Search } from "lucide-react";
+import bloodImage from "@/assets/courses/blood-language.svg";
+import { ChalkDrawing } from "@/components/ChalkDrawing";
 import CourseComparison from "@/components/courses/CourseComparison";
+import PageTransition from "@/components/PageTransition";
+import { categories, courses, type Course } from "@/data/courses";
 
-import neuralImg from "@/assets/courses/neural-networks.jpg";
-import roboticsImg from "@/assets/courses/robotics-kinematics.jpg";
-import kernelImg from "@/assets/courses/kernel-development.jpg";
-import blockchainImg from "@/assets/courses/blockchain-infra.jpg";
-import aerospaceImg from "@/assets/courses/aerospace-101.jpg";
-import quantumImg from "@/assets/courses/quantum-fundamentals.jpg";
-import cybersecurityImg from "@/assets/courses/cybersecurity.jpg";
-import dataScienceImg from "@/assets/courses/data-science.jpg";
-import cloudImg from "@/assets/courses/cloud-computing.jpg";
-import cvImg from "@/assets/courses/computer-vision.jpg";
-import embeddedImg from "@/assets/courses/embedded-systems.jpg";
-import nlpImg from "@/assets/courses/nlp.jpg";
+const FEATURED = "blood-language";
+const MAX_COMPARE = 3;
 
-const fadeUp = { hidden: { opacity: 0, y: 8 }, visible: { opacity: 1, y: 0 } };
+const CourseCard = ({ course, comparing, full, onCompare }: { course: Course; comparing: boolean; full: boolean; onCompare: () => void }) => (
+  <article className={`group relative flex flex-col overflow-hidden rounded-xl border bg-white/[0.035] transition-colors ${comparing ? "border-primary" : "border-[#dddce6]/15"} ${course.soon ? "" : "hover:border-[#dddce6]/50 hover:bg-white/[0.06]"}`}>
+    <ChalkDrawing name={course.drawing} className={`mx-auto w-full max-w-[19rem] px-5 pt-6 transition-opacity duration-300 ${course.soon ? "opacity-40" : "opacity-85 group-focus-within:opacity-100 group-hover:opacity-100"}`} />
+    <div className="flex flex-1 flex-col gap-2 p-5">
+      <h2 className="text-xl leading-snug">
+        {/* The link covers the card; the compare button sits above it. */}
+        {course.soon ? course.title : <Link to={`/courses/${course.id}`} className="after:absolute after:inset-0">{course.title}</Link>}
+      </h2>
+      <p className="text-[15px] text-[#bcb9cb]">{course.category}, {course.level.toLowerCase()}</p>
+      <p className="text-[15px] text-[#bcb9cb]">{[course.duration.toLowerCase(), course.instructor].filter(Boolean).join(" with ")}</p>
+      <div className="mt-auto pt-3">
+        {course.soon ? (
+          <p className="py-2 text-[15px] font-medium text-primary">Outline not published yet</p>
+        ) : (
+          <button
+            type="button"
+            aria-pressed={comparing}
+            aria-label={`Compare ${course.title}`}
+            disabled={full && !comparing}
+            onClick={onCompare}
+            className={`relative rounded-lg border px-4 py-2 text-sm font-medium transition-colors disabled:opacity-40 ${comparing ? "border-[#e4e3ea] bg-[#e4e3ea] text-primary-foreground" : "border-[#dddce6]/30 text-white hover:border-white"}`}
+          >
+            {comparing ? "Added" : "Compare"}
+          </button>
+        )}
+      </div>
+    </div>
+  </article>
+);
 
 const Courses = () => {
-  const navigate = useNavigate();
-  const [activeCategory, setActiveCategory] = useState('All');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [compareList, setCompareList] = useState<string[]>([]);
+  const [params, setParams] = useSearchParams();
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState<string[]>([]);
 
-  const categories = ['All', 'AI', 'Robotics', 'OS', 'Blockchain', 'Space Tech', 'Physics', 'Cybersecurity', 'Data Science', 'Cloud'];
+  // The subject is in the address, so a filtered list can be shared.
+  const asked = params.get("subject");
+  const subject = asked && categories.includes(asked) ? asked : "All";
+  const choose = (name: string) => setParams(name === "All" ? {} : { subject: name }, { replace: true });
 
-  const courses = [
-    { id: 'neural-networks', title: 'Advanced Neural Networks', category: 'AI', duration: '12 Weeks', rating: 4.9, students: '1.2k', instructor: 'Dr. Sarah Chen', level: 'Advanced', image: neuralImg },
-    { id: 'robotics-kinematics', title: 'Robotics Kinematics', category: 'Robotics', duration: '10 Weeks', rating: 4.8, students: '850', instructor: 'Prof. James Mitchell', level: 'Intermediate', image: roboticsImg },
-    { id: 'kernel-development', title: 'Secure Kernel Development', category: 'OS', duration: '15 Weeks', rating: 4.7, students: '2.1k', instructor: 'Dr. Anton Volkov', level: 'Advanced', image: kernelImg },
-    { id: 'blockchain-infra', title: 'Blockchain Infrastructure', category: 'Blockchain', duration: '8 Weeks', rating: 4.9, students: '1.5k', instructor: 'Prof. Liam Torres', level: 'Intermediate', image: blockchainImg },
-    { id: 'aerospace-101', title: 'Aerospace Engineering 101', category: 'Space Tech', duration: '12 Weeks', rating: 5.0, students: '600', instructor: 'Dr. Amara Okafor', level: 'Beginner', image: aerospaceImg },
-    { id: 'quantum-fundamentals', title: 'Quantum Computing Fundamentals', category: 'Physics', duration: '14 Weeks', rating: 4.8, students: '400', instructor: 'Prof. Elena Ricci', level: 'Advanced', image: quantumImg },
-    { id: 'cybersecurity-ops', title: 'Cybersecurity Operations', category: 'Cybersecurity', duration: '10 Weeks', rating: 4.9, students: '1.8k', instructor: 'Dr. Maya Patel', level: 'Intermediate', image: cybersecurityImg },
-    { id: 'data-science-ml', title: 'Data Science & Machine Learning', category: 'Data Science', duration: '16 Weeks', rating: 4.8, students: '3.2k', instructor: 'Prof. David Kim', level: 'Intermediate', image: dataScienceImg },
-    { id: 'cloud-architecture', title: 'Cloud Architecture & DevOps', category: 'Cloud', duration: '10 Weeks', rating: 4.7, students: '2.4k', instructor: 'Dr. Rachel Foster', level: 'Intermediate', image: cloudImg },
-    { id: 'computer-vision', title: 'Computer Vision & Image Processing', category: 'AI', duration: '11 Weeks', rating: 4.9, students: '950', instructor: 'Dr. Sarah Chen', level: 'Advanced', image: cvImg },
-    { id: 'embedded-systems', title: 'Embedded Systems & IoT', category: 'Robotics', duration: '12 Weeks', rating: 4.6, students: '720', instructor: 'Prof. James Mitchell', level: 'Intermediate', image: embeddedImg },
-    { id: 'nlp-transformers', title: 'NLP & Transformer Models', category: 'AI', duration: '10 Weeks', rating: 4.8, students: '1.1k', instructor: 'Dr. Aisha Rahman', level: 'Advanced', image: nlpImg },
-    { id: 'smart-contracts', title: 'Advanced Smart Contracts', category: 'Blockchain', duration: '10 Weeks', rating: 4.8, students: '1.3k', instructor: 'Prof. Liam Torres', level: 'Advanced', image: blockchainImg },
-    { id: 'satellite-systems', title: 'Satellite Systems Engineering', category: 'Space Tech', duration: '14 Weeks', rating: 4.7, students: '500', instructor: 'Dr. Amara Okafor', level: 'Advanced', image: aerospaceImg },
-    { id: 'crypto-primitives', title: 'Cryptographic Primitives', category: 'Cybersecurity', duration: '8 Weeks', rating: 4.9, students: '1.2k', instructor: 'Dr. Maya Patel', level: 'Advanced', image: cybersecurityImg },
-    { id: 'generative-ai', title: 'Generative AI Applications', category: 'AI', duration: '12 Weeks', rating: 5.0, students: '4.5k', instructor: 'Dr. Sarah Chen', level: 'Intermediate', image: neuralImg },
-  ];
+  // On phones the subjects are one scrolling row: keep the chosen one in view.
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const chosen = row.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (row.current && chosen) row.current.scrollLeft = chosen.offsetLeft - (row.current.clientWidth - chosen.offsetWidth) / 2;
+  }, [subject]);
 
-  const filtered = courses.filter((c) => {
-    const matchesCategory = activeCategory === 'All' || c.category === activeCategory;
-    const matchesSearch = c.title.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
+  const words = query.trim().toLowerCase();
+  const found = courses
+    .filter((course) => subject === "All" || course.category === subject)
+    .filter((course) => `${course.title} ${course.category} ${course.instructor ?? ""}`.toLowerCase().includes(words))
+    .sort((a, b) => Number(a.soon ?? false) - Number(b.soon ?? false));
+  const featured = subject === "All" && !words ? courses.find(({ id }) => id === FEATURED) : undefined;
+  const list = featured ? found.filter((course) => course !== featured) : found;
 
-  const getLevelColor = (level: string) => {
-    switch (level) {
-      case 'Beginner': return 'bg-green-500/20 text-green-300 border-green-500/30';
-      case 'Intermediate': return 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30';
-      case 'Advanced': return 'bg-red-500/20 text-red-300 border-red-500/30';
-      default: return 'bg-gray-500/20 text-gray-300';
-    }
-  };
-
-  const toggleCompare = (id: string) => {
-    setCompareList(prev => {
-      if (prev.includes(id)) return prev.filter(x => x !== id);
-      if (prev.length >= 3) return prev;
-      return [...prev, id];
-    });
-  };
+  const toggle = (id: string) =>
+    setSelected((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : ids.length < MAX_COMPARE ? [...ids, id] : ids));
 
   return (
     <PageTransition>
-      <div className="min-h-screen pt-24 pb-16 bg-transparent">
-        <div className="container-responsive text-white">
-          <div className="max-w-6xl mx-auto space-y-10">
-            <motion.div initial="hidden" animate="visible" variants={fadeUp} className="space-y-2">
-              <h1 className="text-3xl md:text-4xl font-bold tracking-tight">Our Courses</h1>
-              <p className="text-sm text-gray-300 max-w-xl">
-                Master the technologies of tomorrow with world-class curriculum designed by industry leaders.
-              </p>
-            </motion.div>
-
-            <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row gap-3">
-                <div className="relative flex-1 max-w-md">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
-                  <input
-                    type="text"
-                    placeholder="Search courses..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 bg-white/[0.04] border border-white/10 rounded-xl text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-primary/50 transition-colors backdrop-blur-sm"
-                  />
-                </div>
-                {compareList.length > 0 && (
-                  <button
-                    onClick={() => setCompareList([])}
-                    className="flex items-center gap-2 px-4 py-2.5 bg-primary/20 text-primary border border-primary/30 rounded-xl text-sm font-medium hover:bg-primary/30 transition-colors"
-                  >
-                    <GitCompareArrows className="w-4 h-4" />
-                    Comparing {compareList.length}/3
-                  </button>
-                )}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {categories.map((cat) => (
-                  <button
-                    key={cat}
-                    onClick={() => setActiveCategory(cat)}
-                    className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                      activeCategory === cat
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-white/[0.04] text-gray-400 hover:bg-white/[0.08] hover:text-white border border-white/10'
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {filtered.map((course, i) => {
-                const isSelected = compareList.includes(course.id);
-                return (
-                  <motion.div key={course.id} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} transition={{ delay: (i % 3) * 0.08 }}>
-                    <Card
-                      className={`bg-white/[0.03] backdrop-blur-2xl border-white/[0.08] hover:border-primary/30 transition-all duration-300 group overflow-hidden cursor-pointer hover:bg-white/[0.06] ${isSelected ? 'ring-2 ring-primary border-primary/40' : ''}`}
-                    >
-                      <div className="aspect-video overflow-hidden relative" onClick={() => navigate(`/courses/${course.id}`)}>
-                        <img src={course.image} alt={course.title} loading="lazy" width={800} height={512} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                        <div className="absolute top-2 left-2">
-                          <Badge className="bg-white/10 backdrop-blur-md text-white border-white/20 text-[10px] px-1.5 py-0">{course.category}</Badge>
-                        </div>
-                        <div className="absolute top-2 right-2">
-                          <Badge className={`text-[10px] px-1.5 py-0 backdrop-blur-md ${getLevelColor(course.level)}`}>{course.level}</Badge>
-                        </div>
-                      </div>
-                      <CardContent className="p-3 space-y-2">
-                        <div className="flex items-start justify-between gap-1" onClick={() => navigate(`/courses/${course.id}`)}>
-                          <h3 className="text-sm font-semibold text-white group-hover:text-primary transition-colors leading-tight">{course.title}</h3>
-                          <ArrowRight className="w-4 h-4 text-white/0 -translate-x-2 group-hover:text-primary group-hover:translate-x-0 transition-all duration-300 shrink-0" />
-                        </div>
-                        <p className="text-xs text-gray-400">{course.instructor}</p>
-                        <div className="flex items-center justify-between text-[10px] text-gray-400 pt-1">
-                          <span className="flex items-center gap-1 font-medium"><Clock className="w-3 h-3 text-primary" />{course.duration}</span>
-                          <span className="flex items-center gap-1 font-medium"><Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />{course.rating}</span>
-                          <span className="flex items-center gap-1 font-medium"><Users className="w-3 h-3 text-blue-400" />{course.students}</span>
-                        </div>
-                        <button
-                          onClick={(e) => { e.stopPropagation(); toggleCompare(course.id); }}
-                          className={`w-full mt-2 py-1.5 rounded-md text-[10px] font-medium transition-all ${
-                            isSelected
-                              ? 'bg-primary/20 text-primary border border-primary/30'
-                              : 'bg-white/[0.04] text-gray-400 border border-white/10 hover:bg-white/[0.08] hover:text-white'
-                          }`}
-                        >
-                          {isSelected ? '✓ Added' : 'Compare'}
-                        </button>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                );
-              })}
-            </div>
-
-            {filtered.length === 0 && (
-              <div className="text-center py-16">
-                <p className="text-gray-400 text-base">No courses found matching your criteria.</p>
-              </div>
-            )}
+      <div className="bl-light mx-auto min-h-screen max-w-[1560px] space-y-10 px-5 pb-24 pt-14 text-[#e3e2ea] sm:px-8 [&_h1]:text-white [&_h2]:text-white">
+        <header className="flex flex-wrap items-end justify-between gap-x-16 gap-y-8">
+          <div className="space-y-4">
+            <h1 className="text-5xl tracking-tight sm:text-6xl">Courses</h1>
+            <p className="max-w-[52ch] text-xl leading-relaxed">Read what each course teaches, compare up to three, and start with one that is complete.</p>
           </div>
+          <label className="relative block w-full sm:w-96">
+            <span className="sr-only">Search courses</span>
+            <Search aria-hidden className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#bcb9cb]" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search by title, subject or teacher"
+              className="w-full rounded-lg border border-[#dddce6]/30 bg-black/25 py-3.5 pl-12 pr-4 text-base text-white placeholder:text-[#a9a6ba]"
+            />
+          </label>
+        </header>
+
+        <div role="group" aria-label="Subject" ref={row} className="scroll-row -mx-5 flex gap-2 overflow-x-auto px-5 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+          {["All", ...categories].map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={name === subject}
+              onClick={() => choose(name)}
+              className={`shrink-0 whitespace-nowrap rounded-lg px-4 py-2.5 text-[15px] font-medium transition-colors ${name === subject ? "bg-[#e4e3ea] text-primary-foreground" : "bg-white/[0.07] text-[#e3e2ea] hover:bg-white/[0.14]"}`}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+
+        {featured && (
+          <article className="group relative grid overflow-hidden rounded-2xl bg-[#1a0b10] lg:grid-cols-2">
+            <div className="space-y-5 self-center p-7 sm:p-12">
+              <h2 className="text-balance text-3xl sm:text-4xl"><Link to={`/courses/${featured.id}`} className="after:absolute after:inset-0">{featured.title}</Link></h2>
+              <p className="max-w-[46ch] text-lg leading-relaxed">Our first complete course: lessons, tested code, a full project and practice problems. It is free, and you don't need an account.</p>
+              <span className="inline-flex items-center gap-2 rounded-lg bg-[#c22a36] px-6 py-3.5 font-semibold text-white transition-colors group-hover:bg-[#a3202c]">Start learning <ArrowRight className="h-4 w-4" /></span>
+            </div>
+            <img src={bloodImage} alt="" width={800} height={512} className="h-full max-h-80 w-full object-contain lg:max-h-none" />
+          </article>
+        )}
+
+        <p role="status" className={words || subject !== "All" ? "text-[15px] text-[#bcb9cb]" : "sr-only"}>
+          {found.length === 0 ? "No courses match. Try another word or subject." : `${found.length} ${found.length === 1 ? "course" : "courses"}`}
+        </p>
+
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {list.map((course) => (
+            <CourseCard key={course.id} course={course} comparing={selected.includes(course.id)} full={selected.length >= MAX_COMPARE} onCompare={() => toggle(course.id)} />
+          ))}
         </div>
       </div>
 
-      <CourseComparison
-        courses={courses}
-        selected={compareList}
-        onToggle={toggleCompare}
-        onClear={() => setCompareList([])}
-      />
+      <CourseComparison courses={courses} selected={selected} onToggle={toggle} onClear={() => setSelected([])} />
     </PageTransition>
   );
 };

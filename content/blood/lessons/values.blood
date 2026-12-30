@@ -1,0 +1,68 @@
+namespace course.values
+
+//#variables
+test "variables" {
+    let count: u64 = 10      // written type
+    let next = count + 1     // inferred type
+    count += 5               // locals can change; there is no `let mut`
+
+    let price: f64 = 9.5
+    let ready = true
+    let big: u64 = 1_000_000
+
+    assert count == 15 && next == 11
+    assert price > 9.0 && ready && big == 1000000
+}
+//#end
+
+//#constants
+const MAX_SEATS: u64 = 30
+
+pub fn seats_left(taken: u64) -> u64 { MAX_SEATS - taken }
+//#end
+
+test "seats" { assert seats_left(10) == 20 }
+
+//#convert
+test "convert between number types" {
+    let small: u8 = 200
+    let wide = small.to_u64() + 100    // there is no `as` cast
+    assert wide == 300
+
+    let n = std.num.parse_u64("42") ?? 0
+    assert n == 42
+
+    let a: i64 = -7
+    assert a / 2 == -3 && a % 2 == -1  // division rounds toward zero
+}
+//#end
+
+//#strings
+test "strings" {
+    let name = "Ada"
+    let age: u64 = 36
+    assert "$name is $age" == "Ada is 36"
+    assert "next year: ${age + 1}" == "next year: 37"
+
+    let line = "Hi"
+    line.push(", ")              // no `+` for strings
+    line.push(name)
+    assert line == "Hi, Ada" && line.len() == 7
+
+    assert "  trim me ".trim() == "trim me"
+    assert "blood lang".replace("lang", "language") == "blood language"
+    assert std.text.join("a,b,c".split(","), "-") == "a-b-c"
+}
+//#end
+
+//#tuples
+fn min_max(a: u64, b: u64) -> (u64, u64) {
+    if a < b { (a, b) } else { (b, a) }
+}
+
+test "tuples" {
+    let (low, high) = min_max(9, 4)
+    assert low == 4 && high == 9
+    assert min_max(1, 2).0 == 1
+}
+//#end

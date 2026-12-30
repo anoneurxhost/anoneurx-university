@@ -1,0 +1,71 @@
+namespace course.types
+
+//#structs
+@derive(Eq, Show)
+pub struct Student {
+    name: str
+    credits: u64 = 0             // default value
+}
+
+/// The first parameter is the type, so this is a method.
+pub fn Student.can_graduate(s: Student) -> bool { s.credits >= 120 }
+
+/// `mut` lets the method change its student.
+pub fn Student.earn(mut s: Student, credits: u64) { s.credits += credits }
+
+test "structs" {
+    let ada = Student { name: "Ada" }
+    ada.earn(120)
+    assert ada.can_graduate()
+
+    let bob = Student { name: "Bob", ..ada.clone() }    // copy the other fields
+    assert bob.credits == 120 && bob != ada
+}
+//#end
+
+//#enums
+@derive(Copy, Eq, Show)
+pub enum Shape {
+    Circle { r: u64 }
+    Rect { w: u64, h: u64 }
+    Empty
+}
+
+pub fn area(s: Shape) -> u64 {
+    match s {
+        .Circle(r) => 3 * r * r
+        .Rect { w, h } => w * h
+        .Empty => 0
+    }
+}
+
+test "enums" {
+    assert area(.Circle(2)) == 12
+    assert area(.Rect { w: 2, h: 5 }) == 10
+    assert area(.Empty) == 0
+}
+//#end
+
+//#patterns
+pub fn describe(o: Option<u64>) -> str {
+    match o {
+        .Some(n) if n > 100 => "big"
+        .Some(_) => "small"
+        .None => "nothing"
+    }
+}
+
+pub fn double_or_zero(o: Option<u64>) -> u64 {
+    let .Some(n) = o else { return 0 }
+    n * 2
+}
+
+test "patterns" {
+    let seat: Option<u64> = .Some(12)
+    if seat is .Some(n) { assert n == 12 }
+
+    assert describe(.Some(500)) == "big" && describe(.None) == "nothing"
+    assert double_or_zero(seat) == 24
+    assert (seat ?? 0) == 12       // `??` gives a default
+}
+//#end

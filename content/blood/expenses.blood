@@ -1,0 +1,109 @@
+/// Adds up a file of `category,amount` lines and prints a report.
+///
+///     blood run -- expenses.csv
+namespace course.expenses
+
+@derive(Eq, Show)
+pub struct Expense {
+    category: str
+    amount: u64
+}
+
+@derive(Eq, Show)
+pub enum ReportError {
+    BadLine { number: u64 }
+    NoExpenses
+}
+
+/// Reads one `category,amount` line.
+priv fn parse_line(line: str, number: u64) -> Expense fails { ReportError } {
+    let parts = line.split(",")
+    if parts.len() != 2 { fail .BadLine { number } }
+    let amount = std.num.parse_u64(parts[1].trim()) catch { _ => fail ReportError.BadLine { number } }
+    Expense { category: parts[0].trim(), amount }
+}
+
+/// Reads every line and skips the blank ones.
+pub fn parse(text: str) -> Vec<Expense> fails { ReportError } {
+    let list: Vec<Expense> = []
+    let number: u64 = 0
+    for line in text.lines() {
+        number += 1
+        if line.trim().is_empty() { continue }
+        list.push(parse_line(line, number)?)
+    }
+    if list.is_empty() { fail .NoExpenses }
+    list
+}
+
+/// Adds the amounts of each category and puts the largest first.
+pub fn totals(list: Vec<Expense>) -> Vec<Expense> {
+    let sums: Map<str, u64> = Map.new()
+    for e in list {
+        let old = sums.lookup(e.category) ?? 0
+        sums.insert(e.category.clone(), old + e.amount)
+    }
+    let rows: Vec<Expense> = []
+    sums.for_each { category, amount => rows.push(Expense { category: category.clone(), amount }) }
+    rows.sort_by { a, b => b.amount.cmp(a.amount) }
+    rows
+}
+
+/// Builds the text that `main` prints.
+pub fn report(text: str) -> str fails { ReportError } {
+    let out = ""
+    let sum: u64 = 0
+    for row in totals(parse(text)?) {
+        out.push("${row.category}: ${row.amount}\n")
+        sum += row.amount
+    }
+    out.push("total: $sum\n")
+    out
+}
+
+/// Returns the program's exit status: 0 for success.
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    let args = std.os.args()
+    if args.len() != 1 {
+        std.sys.Stdio.eprintln("usage: expenses FILE")
+        return 2
+    }
+    try {
+        let text = std.sys.Fs.read_text(args[0])?
+        std.sys.Stdio.write_out(report(text)?)?
+        0
+    } catch {
+        ReportError.BadLine { number } => {
+            std.sys.Stdio.eprintln("line $number must look like: food,120")
+            1
+        }
+        ReportError.NoExpenses => {
+            std.sys.Stdio.eprintln("the file has no expenses")
+            1
+        }
+        std.sys.IoError { path, .. } => {
+            std.sys.Stdio.eprintln("can't read or write $path")
+            1
+        }
+        std.Malformed { .. } => {
+            std.sys.Stdio.eprintln("the file isn't UTF-8 text")
+            1
+        }
+    }
+}
+
+test "adds up each category" {
+    assert report("food,120\nbooks,300\n\nfood,80\n")? == "books: 300\nfood: 200\ntotal: 500\n"
+}
+
+test "names the bad line" {
+    let result = try report("food,120\nbooks\n")
+    assert result == .Err(.BadLine { number: 2 })
+    assert (try report("\n")) == .Err(.NoExpenses)
+}
+
+test "main explains how to use it" {
+    provide { std.sys.Env.Test, std.sys.MemFs, std.sys.Stdio.Capture } {
+        assert main() == 2
+    }
+}

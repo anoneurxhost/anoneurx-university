@@ -1,0 +1,18 @@
+namespace course.turns.collections
+
+//#solution
+pub fn first_repeat(xs: Vec<u64>) -> Option<u64> {
+    let seen: Set<u64> = Set.new()
+    for x in xs {
+        if !seen.insert(x) { return .Some(x) }
+    }
+    .None
+}
+//#end
+
+//#tests
+test "find the first repeat" {
+    assert first_repeat([4, 7, 1, 7, 4]) == .Some(7)
+    assert first_repeat([1, 2, 3]) == .None
+}
+//#end

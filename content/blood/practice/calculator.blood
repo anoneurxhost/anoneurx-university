@@ -1,0 +1,37 @@
+namespace course.practice.calculator
+
+//#solution
+@derive(Eq, Show)
+pub enum CalcError {
+    DivideByZero
+    BadNumber
+    BadOperator
+}
+
+pub fn calculate(text: str) -> i64 fails { CalcError } {
+    let parts = text.split(" ")
+    if parts.len() != 3 { fail .BadOperator }
+    let a = std.num.parse_i64(parts[0]) catch { _ => fail CalcError.BadNumber }
+    let b = std.num.parse_i64(parts[2]) catch { _ => fail CalcError.BadNumber }
+    match parts[1] {
+        "+" => a + b
+        "-" => a - b
+        "*" => a * b
+        "/" => {
+            if b == 0 { fail .DivideByZero }
+            a / b
+        }
+        _ => fail .BadOperator
+    }
+}
+//#end
+
+//#tests
+test "calculator cases" {
+    assert calculate("6 * 7")? == 42
+    assert calculate("3 - 10")? == -7
+    assert (try calculate("1 / 0")) == .Err(.DivideByZero)
+    assert (try calculate("x + 1")) == .Err(.BadNumber)
+    assert (try calculate("1 ^ 1")) == .Err(.BadOperator)
+}
+//#end

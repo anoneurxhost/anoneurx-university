@@ -1,0 +1,35 @@
+namespace course.services
+
+//#files
+pub fn count_lines(path: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    std.sys.Fs.read_text(path)?.lines().len()
+}
+
+test "count lines without touching the disk" {
+    provide { std.sys.MemFs } {
+        std.sys.write_text("/notes.txt", "one\ntwo\nthree\n")?
+        assert count_lines("/notes.txt")? == 3
+    }
+}
+//#end
+
+//#service
+pub service Mailer {
+    fn send(to: str, body: str) -> bool;
+}
+
+pub layer Mailer.Memory: Mailer {
+    fn send(to: str, body: str) -> bool { to.contains("@") && !body.is_empty() }
+}
+
+pub fn welcome(email: str) -> str needs { Mailer } {
+    if Mailer.send(email, "Welcome!") { "sent" } else { "bad address" }
+}
+
+test "swap in a test mailer" {
+    provide { Mailer.Memory } {
+        assert welcome("ada@example.com") == "sent"
+        assert welcome("nobody") == "bad address"
+    }
+}
+//#end

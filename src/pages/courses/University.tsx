@@ -1,160 +1,90 @@
-import React from 'react';
-import { GraduationCap, BookOpen, Users, Award, Brain, Bot, Satellite, Code, ArrowRight, Microscope, FlaskConical } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import PageTransition from "@/components/PageTransition";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import CodeBlock from "@/components/blood/CodeBlock";
+import { ChalkDrawing, OrbitDrawing, type DrawingName } from "@/components/ChalkDrawing";
+import FacultyIntro from "@/components/FacultyIntro";
+import Page, { primaryButton, quietLink } from "@/components/site/Page";
+import images from "@/constants/images";
+import { courses } from "@/data/courses";
+import { facultyDirectory } from "@/data/faculty";
+import fizzbuzz from "../../../content/blood/practice/fizzbuzz.blood?raw";
 
-const University = () => {
-  const status = [
-    { icon: <BookOpen className="w-6 h-6 text-blue-400" />, label: 'Programmes', value: '4 tracks' },
-    { icon: <FlaskConical className="w-6 h-6 text-cyan-400" />, label: 'Status', value: 'In development' },
-    { icon: <Users className="w-6 h-6 text-emerald-400" />, label: 'Enrolment', value: 'Not yet open' },
-    { icon: <Award className="w-6 h-6 text-amber-400" />, label: 'Admissions', value: 'By application' },
-  ];
+const programmes: { title: string; category: string; drawing: DrawingName; text: string }[] = [
+  { title: "Artificial Intelligence", category: "AI", drawing: "network", text: "Deep learning, natural language processing, computer vision and intelligent systems." },
+  { title: "Robotics & Automation", category: "Robotics", drawing: "arm", text: "Kinematics, control and autonomous systems, in simulation and on hardware." },
+  { title: "Space Technology", category: "Space Tech", drawing: "dish", text: "Satellite systems, orbital mechanics, aerospace engineering and ground stations." },
+  { title: "Distributed Systems", category: "Blockchain", drawing: "consensus", text: "Consensus, smart contracts and peer-to-peer networks, from design to analysis." },
+];
 
-  const programs = [
-    { icon: <Brain className="w-8 h-8 text-blue-400" />, title: 'Artificial Intelligence', description: 'Deep learning, natural language processing, computer vision and intelligent systems. Course material covers model training and evaluation.', color: 'from-blue-500/20 to-cyan-500/20' },
-    { icon: <Bot className="w-8 h-8 text-emerald-400" />, title: 'Robotics & Automation', description: 'Kinematics, control and autonomous systems. Course material covers simulation and hardware integration.', color: 'from-emerald-500/20 to-teal-500/20' },
-    { icon: <Satellite className="w-8 h-8 text-sky-400" />, title: 'Space Technology', description: 'Satellite systems, orbital mechanics and aerospace engineering. Course material covers ground segment design.', color: 'from-sky-500/20 to-cyan-500/20' },
-    { icon: <Code className="w-8 h-8 text-orange-400" />, title: 'Distributed Systems', description: 'Consensus, smart contracts and peer-to-peer architectures. Course material covers protocol design and analysis.', color: 'from-orange-500/20 to-rose-500/20' },
-  ];
+/** The solution part of the file, without its markers. */
+const sample = fizzbuzz.match(/\/\/#solution\n([\s\S]*?)\n\/\/#end/)?.[1] ?? "";
 
-  const faculty = [
-    { name: 'Dr. Zoha Tariq', role: 'Professor', specialization: 'Mathematical Physics' },
-  ];
-
-  return (
-    <PageTransition>
-      <div className="min-h-screen pt-24 pb-16 bg-transparent">
-        <div className="container-responsive text-white">
-          <div className="max-w-6xl mx-auto space-y-20">
-            {/* Hero */}
-            <div className="text-center space-y-6">
-              <Badge className="bg-primary/20 text-blue-500 border-primary/30 px-4 py-2">
-                <GraduationCap className="w-4 h-4 mr-2" />
-                Education &amp; Research
-              </Badge>
-              <h1 className="text-4xl md:text-5xl font-bold tracking-tight">Anoneurx University</h1>
-              <p className="text-lg text-gray-300 max-w-2xl mx-auto">
-                Course material across artificial intelligence, robotics, space technology and distributed
-                systems. The material is browsable now. Cohort applications have not opened.
-              </p>
-            </div>
-
-            {/* Programme status */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-              {status.map((item, i) => (
-                <Card key={i} className="bg-white/5 border-white/10 backdrop-blur-sm text-center">
-                  <CardContent className="p-6 space-y-2">
-                    <div className="flex justify-center">{item.icon}</div>
-                    <div className="text-lg font-semibold text-white">{item.value}</div>
-                    <div className="text-xs text-gray-400">{item.label}</div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-
-            <p className="text-sm text-gray-400 max-w-3xl">
-              We do not publish enrolment, graduate or paper counts. No cohort has completed, so any such
-              figure would be invented. Published research output is listed on the research page instead.
-            </p>
-
-            {/* Mission */}
-            <section className="space-y-4">
-              <h2 className="text-3xl font-semibold">Purpose</h2>
-              <p className="text-base text-gray-300 leading-relaxed max-w-3xl">
-                Anoneurx University exists to publish course material that connects engineering theory to
-                working systems. Material is written by the teams building the software it describes, and it
-                is released openly so that anyone can work through it without enrolling.
-              </p>
-            </section>
-
-            {/* Academic Programs */}
-            <section className="space-y-8">
-              <div className="space-y-2">
-                <h2 className="text-3xl font-semibold">Programmes</h2>
-                <p className="text-base text-gray-400">Four subject tracks, each mapped to work the organisation is doing.</p>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {programs.map((program, i) => (
-                  <Card key={i} className="bg-white/5 border-white/10 hover:border-primary/20 transition-all duration-300 group">
-                    <CardHeader className="space-y-3">
-                      <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${program.color} flex items-center justify-center`}>{program.icon}</div>
-                      <CardTitle className="text-xl font-semibold text-white group-hover:text-primary transition-colors">{program.title}</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <p className="text-base text-gray-300">{program.description}</p>
-                      <div className="flex items-center justify-end">
-                        <Link to="/courses" className="text-sm text-primary hover:underline flex items-center gap-1">Browse material <ArrowRight className="w-3 h-3" /></Link>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </section>
-
-            {/* How study works */}
-            <section className="space-y-8">
-              <h2 className="text-3xl font-semibold">How study works</h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {[
-                  { icon: <BookOpen className="w-6 h-6 text-blue-400" />, title: 'Open material', description: 'Every course is readable without an account. No enrolment required to start.' },
-                  { icon: <Microscope className="w-6 h-6 text-cyan-400" />, title: 'Lab exercises', description: 'Exercises run against real repositories and datasets from active projects.' },
-                  { icon: <Award className="w-6 h-6 text-amber-400" />, title: 'Reviewed material', description: 'Content is revised when the underlying software changes, not on a fixed schedule.' },
-                ].map((item, i) => (
-                  <Card key={i} className="bg-white/5 border-white/10">
-                    <CardContent className="p-6 space-y-3">
-                      {item.icon}
-                      <h3 className="text-lg font-semibold text-white">{item.title}</h3>
-                      <p className="text-sm text-gray-300">{item.description}</p>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </section>
-
-            {/* Faculty Highlights */}
-            <section className="space-y-8">
-              <h2 className="text-3xl font-semibold">Faculty</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                {faculty.map((member, i) => (
-                  <Card key={i} className="bg-white/5 border-white/10 text-center">
-                    <CardContent className="p-6 space-y-3">
-                      <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-600/30 to-blue-500/10 mx-auto flex items-center justify-center">
-                        <span className="text-xl font-bold text-blue-500">{member.name.charAt(0)}{member.name.split(' ').pop()?.charAt(0)}</span>
-                      </div>
-                      <h3 className="text-base font-semibold text-white">{member.name}</h3>
-                      <p className="text-sm text-blue-500">{member.role}</p>
-                      <p className="text-xs text-gray-400">{member.specialization}</p>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </section>
-
-            {/* Admissions CTA */}
-            <section className="text-center space-y-6">
-              <Card className="bg-black/40 backdrop-blur-md pt-16 pb-8 border-none max-w-2xl mx-auto">
-                <CardContent className="p-8 md:p-12 space-y-4">
-                  <h2 className="text-3xl font-semibold text-white">Start reading</h2>
-                  <p className="text-base text-gray-300">
-                    Course material is open now. Cohort applications open once the first intake is scheduled, and
-                    we will publish the date here rather than maintain a waiting list.
-                  </p>
-                  <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-                    <Button asChild size="lg"><Link to="/courses">Browse Courses</Link></Button>
-                    <Button variant="outline" asChild size="lg" className="border-white/20 text-white hover:bg-white/10"><Link to="/contact">Contact Admissions</Link></Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </section>
-          </div>
+const University = () => (
+  <Page className="space-y-28 lg:space-y-36">
+    <header className="grid items-center gap-12 pt-14 lg:min-h-[calc(100vh-76px)] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16 lg:py-10">
+      <div className="space-y-8">
+        <h1 className="text-balance text-5xl leading-[1.04] tracking-tight sm:text-6xl xl:text-7xl">Learn how engineered systems really work</h1>
+        <p className="max-w-[48ch] text-xl leading-relaxed">
+          Anoneurx University teaches artificial intelligence, robotics, space technology and distributed systems, with material written by the teams who build them.
+        </p>
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
+          <Link to="/courses" className={primaryButton}>Browse courses <ArrowRight className="h-4 w-4" /></Link>
+          <Link to="/courses/blood-language" className={quietLink}>Start the free Blood course</Link>
         </div>
       </div>
-    </PageTransition>
-  );
-};
+      <OrbitDrawing className="mx-auto w-full max-w-md lg:max-h-[calc(100vh-130px)] lg:max-w-none" />
+    </header>
+
+    <section className="space-y-12">
+      <h2 className="text-4xl sm:text-5xl">Four programmes</h2>
+      <div className="grid gap-px overflow-hidden rounded-2xl border border-[#2d2a48] bg-[#2d2a48] md:grid-cols-2">
+        {programmes.map(({ title, category, drawing, text }) => (
+          <article key={title} className="grid content-start gap-6 bg-[#100e24] p-6 sm:p-9 xl:grid-cols-[15rem_minmax(0,1fr)] xl:gap-9">
+            <ChalkDrawing name={drawing} className="w-full max-w-[15rem]" />
+            <div className="space-y-4">
+              <h3 className="text-2xl">{title}</h3>
+              <p>{text}</p>
+              <ul className="space-y-1.5">
+                {courses.filter((course) => course.category === category && !course.soon).map((course) => (
+                  <li key={course.id}><Link to={`/courses/${course.id}`} className="text-primary underline-offset-4 hover:underline">{course.title}</Link></li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        ))}
+      </div>
+      <p className="max-w-[60ch] text-lg">
+        There are also courses in cybersecurity, data science, cloud, operating systems and quantum computing. <Link to="/courses" className={quietLink}>See all courses</Link>
+      </p>
+    </section>
+
+    <section className="relative grid items-center gap-10 overflow-hidden rounded-2xl bg-[#170b0e] p-6 sm:p-12 lg:grid-cols-2 lg:gap-16 xl:p-16">
+      <img src={images.blood} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+      <div className="relative space-y-6">
+        <h2 className="text-balance text-4xl sm:text-5xl">Learn the Blood programming language</h2>
+        <p className="max-w-[50ch] text-lg leading-relaxed">
+          A complete course you can start now, free and without an account. Go from your first line to a full program, then test yourself with practice problems and solutions.
+        </p>
+        <Link to="/courses/blood-language" className="inline-flex items-center gap-2 rounded-lg bg-[#c22a36] px-6 py-3.5 font-semibold text-white transition-colors hover:bg-[#a3202c]">Open the course <ArrowRight className="h-4 w-4" /></Link>
+      </div>
+      <div className="relative min-w-0"><CodeBlock files={[{ title: "fizzbuzz.blood", code: sample, lang: "blood" }]} /></div>
+    </section>
+
+    <section className="space-y-12">
+      <h2 className="text-4xl sm:text-5xl">Faculty</h2>
+      {facultyDirectory.map((person) => <FacultyIntro key={person.name} person={person} />)}
+    </section>
+
+    <section className="grid gap-8 border-t border-[#dddce6]/25 pt-14 lg:grid-cols-2 lg:gap-16">
+      <h2 className="text-balance text-4xl sm:text-5xl">Applying to study with us</h2>
+      <div className="space-y-6">
+        <p className="max-w-[56ch] text-lg leading-relaxed">
+          Applications for taught groups have not opened yet. We will publish the date of the first intake here. Until then, you can read every course outline and take the Blood course.
+        </p>
+        <Link to="/university/contact" className={quietLink}>Contact the university</Link>
+      </div>
+    </section>
+  </Page>
+);
 
 export default University;

@@ -1,11 +1,5 @@
-import background from "../assets/background.jpeg";
-import backgroundMobile from "../assets/background-mobile.jpeg";
-import intern from "../assets/wallpapers/intern.jpg";
+import blood from "../assets/courses/blood-background.svg";
 
-const images = {
-  universal: background,
-  universalMobile: backgroundMobile,
-  intern,
-};
+const images = { blood };
 
 export default images;

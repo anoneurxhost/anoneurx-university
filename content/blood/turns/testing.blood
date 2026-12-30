@@ -1,0 +1,16 @@
+namespace course.turns.testing
+
+//#start
+pub fn clamp(n: u64, low: u64, high: u64) -> u64 {
+    if n < low { low } else if n > high { high } else { n }
+}
+//#end
+
+//#solution
+test "clamp stays in range" (seed: u64, mut random: std.Tape) {
+    let n = random.pick(1000)
+    let result = clamp(n, 100, 200)
+    assert result >= 100 && result <= 200
+    if n >= 100 && n <= 200 { assert result == n }
+}
+//#end

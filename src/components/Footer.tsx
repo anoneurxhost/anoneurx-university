@@ -1,95 +1,83 @@
 import { Link } from "react-router-dom";
-import { BrandSection } from "@/components/BrandSection";
+import { SocialRow } from "@/components/SocialRow";
 import { openCookieSettings } from "@/lib/cookieConsent";
+import logoImg from "@/assets/logo.jpeg";
 
-const Footer = () => {
-  const activeLinks = [
-    {
-      title: "Quick Links",
-      links: [
-        { name: "Career Hub", path: "/careers" },
-        { name: "Interns", path: "/intern" },
-        { name: "Collaboration", path: "/collaboration" },
-        { name: "Black Link", path: "/blacklink" },
-        // { name: "Verify Credentials", path: "/verify" },
-      ]
-    },
-    {
-      title: "Technologies",
-      links: [
-        // { name: "Robotics", path: "/robotics-systems" },
-        { name: "Blockchain", path: "/blockchain-systems" },
-        { name: "Operating Systems", path: "/operating-systems" },
-        { name: "Artificial Intelligence", path: "/artificial-intelligence" },
-      ]
-    },
-    {
-      title: "Education",
-      links: [
-        { name: "University", path: "/university" },
-        { name: "Research", path: "/research" },
-        { name: "Professors", path: "/faculty" },
-        // { name: "Courses", path: "/courses" },
-      ]
-    },
-    {
-      title: "Company",
-      links: [
-        // { name: "About Us", path: "/about" },
-        { name: "Team", path: "/people" },
-        { name: "Our Blogs", path: "/blogs" },
-        { name: "Open Source", path: "/opensource" },
-      ]
-    }
-  ];
+const groups = [
+  {
+    title: "Study",
+    links: [
+      { name: "Courses", path: "/courses" },
+      { name: "Blood course", path: "/courses/blood-language" },
+    ],
+  },
+  {
+    title: "People",
+    links: [
+      { name: "Professors", path: "/faculty" },
+      { name: "Interns", path: "/intern" },
+    ],
+  },
+  {
+    title: "Our work",
+    links: [
+      { name: "Research", path: "/research" },
+      { name: "Open Source", path: "/opensource" },
+    ],
+  },
+  {
+    title: "Help",
+    links: [
+      { name: "Contact", path: "/university/contact" },
+      { name: "Support", path: "/university/support" },
+    ],
+  },
+];
 
-  return (
-    <footer className="relative mt-20 border-t border-white/5 bg-black/40 backdrop-blur-md pt-16 pb-8">
-      <div className="container-responsive">
-        <div className="flex flex-col lg:flex-row gap-12 lg:gap-24 mb-12">
-          <BrandSection />
+const legal = [
+  { name: "Privacy Policy", path: "/privacy" },
+  { name: "Terms of Service", path: "/terms" },
+  { name: "Cookies", path: "/cookies" },
+];
 
-          {/* Links Grid */}
-          <div className="flex-2 grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-10 lg:gap-x-12">
-            {activeLinks.map((section, idx) => (
-              <div key={idx} className="space-y-4">
-                <h4 className="text-sm font-semibold text-white tracking-widest uppercase">
-                  {section.title}
-                </h4>
-                <ul className="space-y-2">
-                  {section.links.map((link, lIdx) => (
-                    <li key={lIdx}>
-                      <Link 
-                        to={link.path} 
-                        className="text-gray-400 text-sm hover:text-white transition-colors duration-300 flex items-center group"
-                      >
-                        <span className="w-0 overflow-hidden transition-all duration-300 mr-0">›</span>
-                        {link.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
+const small = "inline-block py-1 text-sm text-white/70 transition-colors hover:text-white";
+
+const Footer = () => (
+  <footer className="relative mt-20 border-t border-white/15 bg-black/40 backdrop-blur-md">
+    <div className="mx-auto max-w-[1560px] px-5 sm:px-8">
+      <div className="grid gap-12 py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-16">
+        <div className="space-y-5">
+          <Link to="/university" className="flex w-fit items-center gap-3">
+            <img src={logoImg} alt="" className="h-10 w-10 object-contain" />
+            <span className="text-xl font-semibold text-white">Anoneurx University</span>
+          </Link>
+          <p className="max-w-[40ch] text-white/75">Courses in artificial intelligence, robotics, space technology and distributed systems.</p>
+          <SocialRow />
         </div>
 
-        {/* Bottom Bar */}
-        <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-gray-500 text-xs tracking-wide">
-            <span className="font-brand">A N O N E U R X</span>. All rights reserved.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-            <Link to="/privacy" className="text-gray-500 text-xs hover:text-white transition-colors">Privacy Policy</Link>
-            <Link to="/terms" className="text-gray-500 text-xs hover:text-white transition-colors">Terms of Service</Link>
-            <Link to="/cookies" className="text-gray-500 text-xs hover:text-white transition-colors">Cookies</Link>
-            <button type="button" onClick={openCookieSettings} className="text-gray-500 text-xs hover:text-white transition-colors">Cookie settings</button>
-            <Link to="/support" className="text-gray-500 text-xs hover:text-white transition-colors">Support</Link>
-          </div>
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-4">
+          {groups.map(({ title, links }) => (
+            <div key={title} className="space-y-3">
+              <h2 className="text-base font-semibold text-white">{title}</h2>
+              <ul className="space-y-1">
+                {links.map(({ name, path }) => (
+                  <li key={path}><Link to={path} className="inline-block py-1 text-white/75 transition-colors hover:text-white">{name}</Link></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-white/15 py-6">
+        <p className="text-sm text-white/70">Part of <a href="https://anoneurx.com" className="text-white underline underline-offset-4">Anoneurx</a>. All rights reserved.</p>
+        <div className="flex flex-wrap gap-x-6 gap-y-2">
+          {legal.map(({ name, path }) => <Link key={path} to={path} className={small}>{name}</Link>)}
+          <button type="button" onClick={openCookieSettings} className={small}>Cookie settings</button>
         </div>
       </div>
-    </footer>
-  );
-};
+    </div>
+  </footer>
+);
 
 export default Footer;

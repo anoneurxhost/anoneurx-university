@@ -1,0 +1,19 @@
+namespace course.structure
+
+//#structure
+/// Three slashes document the item below them.
+const COURSE: str = "Blood"
+
+// Two slashes are an ordinary comment.
+pub fn greet(name: str) -> str {
+    "Hello, $name! Welcome to $COURSE."
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("${greet("student")}\n")?
+}
+
+test "greets by name" {
+    assert greet("Ada") == "Hello, Ada! Welcome to Blood."
+}
+//#end

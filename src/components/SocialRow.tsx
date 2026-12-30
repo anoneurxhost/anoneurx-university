@@ -1,5 +1,4 @@
 import { Github, Youtube, Instagram, Linkedin, MessageCircle } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
 import { SiHuggingface } from "@icons-pack/react-simple-icons";
 
 export const SocialRow = () => {
@@ -45,7 +44,7 @@ export const SocialRow = () => {
   ];
 
   return (
-    <div className="flex flex-nowrap items-center gap-1.5 pt-2">
+    <div className="-ml-1.5 flex flex-wrap items-center gap-1.5">
       {socialLinks.map((social, idx) => (
         <a
           key={idx}
@@ -58,60 +57,6 @@ export const SocialRow = () => {
           {social.icon}
         </a>
       ))}
-    </div>
-  );
-};
-
-export const BrandSection = () => {
-  const location = useLocation();
-  const isBlackwall = location.pathname.startsWith('/blackwall');
-  const isAegis = /^\/aegis(\/|$)/.test(location.pathname);
-
-
-
-
-  if (isAegis) {
-    return (
-      <div className="lg:w-1/3">
-        <Link to="/aegis" className="flex items-center gap-3 mb-6">
-          <span className="text-xl font-bold tracking-tighter text-white font-brand">AEGIS</span>
-        </Link>
-        <p className="text-gray-400 text-sm leading-relaxed max-w-xs mb-4">
-          An AI security engineer that finds the flaw before attackers do, and helps your team fix it.
-        </p>
-        <SocialRow />
-      </div>
-    );
-  }
-
-  if (isBlackwall) {
-    return (
-      <div className="lg:w-1/3">
-        <Link to="/blackwall" className="flex items-center gap-3 mb-6">
-          <span className="text-xl font-bold tracking-tighter text-white font-brand">BLACK WALL</span>
-        </Link>
-        <p className="text-gray-400 text-sm leading-relaxed max-w-xs mb-4">
-          Black Wall is a system designed for privacy, speed, and deep integration with the Anoneurx ecosystem.
-        </p>
-        <SocialRow />
-      </div>
-    );
-  }
-
-
-  return (
-    <div className="flex-1 max-w-sm">
-      <div className="space-y-6">
-        <div className="flex items-center space-x-4 group cursor-pointer">
-          <span className="text-xl font-bold text-white font-brand tracking-tight">
-            ANONEURX
-          </span>
-        </div>
-        <p className="text-gray-400 text-sm leading-relaxed max-w-xs">
-          ɪɴɴᴏᴠᴀᴛɪᴠᴇ sᴏғᴛᴡᴀʀᴇ ᴅᴇsɪɢɴᴇᴅ ᴛᴏ ᴇᴍᴘᴏᴡᴇʀ ᴅᴇᴠᴇʟᴏᴘᴇʀs.
-        </p>
-        <SocialRow />
-      </div>
     </div>
   );
 };
